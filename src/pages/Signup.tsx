@@ -18,6 +18,8 @@ const Signup = () => {
     username: '',
     password: ''
   });
+  const [formError, setFormError] = useState('');
+  const [formSuccess, setFormSuccess] = useState('');
   const navigate = useNavigate();
 
   const handleKeyDown = (
@@ -30,7 +32,6 @@ const Signup = () => {
     }
   };
 
-  // Email validation
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email) {
@@ -45,7 +46,6 @@ const Signup = () => {
     return true;
   };
 
-  // Username validation
   const validateUsername = (username: string) => {
     if (!username) {
       setValidationErrors(prev => ({ ...prev, username: '' }));
@@ -63,7 +63,6 @@ const Signup = () => {
     return true;
   };
 
-  // Password strength checker
   const checkPasswordStrength = (password: string) => {
     if (!password) {
       setPasswordStrength({ score: 0, text: '', color: '' });
@@ -80,20 +79,10 @@ const Signup = () => {
 
     let text = '';
     let color = '';
-    
-    if (score <= 2) {
-      text = 'Weak';
-      color = 'bg-red-500';
-    } else if (score === 3) {
-      text = 'Fair';
-      color = 'bg-yellow-500';
-    } else if (score === 4) {
-      text = 'Good';
-      color = 'bg-green-500';
-    } else {
-      text = 'Strong';
-      color = 'bg-emerald-500';
-    }
+    if (score <= 2) { text = 'Weak'; color = 'bg-red-500'; }
+    else if (score === 3) { text = 'Fair'; color = 'bg-yellow-500'; }
+    else if (score === 4) { text = 'Good'; color = 'bg-green-500'; }
+    else { text = 'Strong'; color = 'bg-emerald-500'; }
 
     setPasswordStrength({ score, text, color });
 
@@ -107,16 +96,21 @@ const Signup = () => {
   async function signup() {
     if (loading) return;
 
-    const username = usernameRef.current?.value || '';
-    const password = passwordRef.current?.value || '';
-    const email = emailRef.current?.value || '';
+    setFormError('');
+    setFormSuccess('');
 
-    // Validate all fields
+    const username = usernameRef.current?.value?.trim() || '';
+    const password = passwordRef.current?.value || '';
+    const email = emailRef.current?.value?.trim() || '';
+
     const isEmailValid = validateEmail(email);
     const isUsernameValid = validateUsername(username);
     const isPasswordValid = password.length >= 8;
 
     if (!isEmailValid || !isUsernameValid || !isPasswordValid) {
+      if (!isPasswordValid && password) {
+        setValidationErrors(prev => ({ ...prev, password: 'Password must be at least 8 characters' }));
+      }
       return;
     }
 
@@ -128,20 +122,58 @@ const Signup = () => {
         password,
         email
       });
-        console.log("backend url : ", BACKEND_URL);
-        
-      if (response.data.message === "User signed up") {
-        navigate("/signin");
-      } else {
-        alert("Signup failed: " + response.data.message);
-                console.log("backend url : ", BACKEND_URL);
 
-      }
-    } catch (e: unknown) {
-      if (axios.isAxiosError(e) && e.response && e.response.data.error) {
-        alert("Validation Error: " + e.response.data.error.message);
+      if (response.data.message === "User signed up") {
+        setFormSuccess("Account created! Redirecting to sign in...");
+        setTimeout(() => navigate("/signin"), 1500);
       } else {
-        alert("An unexpected error occurred.");
+        setFormError(response.data.message || "Signup failed. Please try again.");
+      }
+
+    } catch (e: unknown) {
+      console.error("Signup error:", e);
+
+      if (axios.isAxiosError(e)) {
+        if (!e.response) {
+          // Network error — server unreachable
+          setFormError("Cannot connect to server. Please check your internet connection.");
+          return;
+        }
+
+        const data = e.response.data;
+
+        // Zod validation errors — array of { message: string }
+        if (data.error && Array.isArray(data.error)) {
+          const messages = data.error.map((err: { message: string }) => err.message).join(' • ');
+          setFormError(messages);
+          return;
+        }
+
+        // Backend string message (e.g. "User already exists")
+        if (data.message) {
+          setFormError(data.message);
+          return;
+        }
+
+        // HTTP status fallbacks
+        if (e.response.status === 411) {
+          setFormError("An account with this email or username already exists.");
+          return;
+        }
+
+        if (e.response.status === 400) {
+          setFormError("Invalid input. Please check your details and try again.");
+          return;
+        }
+
+        if (e.response.status >= 500) {
+          setFormError("Server error. Please try again later.");
+          return;
+        }
+
+        setFormError("Something went wrong. Please try again.");
+      } else {
+        setFormError("An unexpected error occurred. Please try again.");
       }
     } finally {
       setLoading(false);
@@ -154,16 +186,15 @@ const Signup = () => {
 
   return (
     <div className="relative min-h-screen w-full bg-gradient-to-br from-green-900 to-slate-800 flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
-      
-      {/* Background decorative blobs - unchanged */}
+
+      {/* Background decorative blobs */}
       <div className="absolute bg-green-400 opacity-30 h-72 w-72 rounded-full top-[-50px] left-[-50px] blur-2xl animate-float" />
       <div className="absolute bg-green-300 opacity-30 h-60 w-60 rounded-full bottom-[100px] right-[80px] blur-2xl animate-float-slow" />
       <div className="absolute bg-green-100 opacity-20 h-96 w-96 rounded-full bottom-[-150px] left-[100px] blur-3xl animate-float" />
 
-      {/* Main container */}
       <div className="z-20 w-full max-w-md">
-        
-        {/* Header section */}
+
+        {/* Header */}
         <div className="text-center mb-1">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 mt-6">
             <span className="bg-gradient-to-r from-green-400 via-emerald-500 to-green-600 bg-clip-text text-transparent drop-shadow-lg">
@@ -173,15 +204,14 @@ const Signup = () => {
           <p className="text-green-200 text-base sm:text-lg font-medium">
             Step Into a Smarter You! ✨
           </p>
-                    <div className=' flex justify-center items-center '>
-              <img src="/logo.png" alt="" className="w-24 h-20 "/>
+          <div className="flex justify-center items-center">
+            <img src="/logo.png" alt="Prakriti Logo" className="w-24 h-20" />
           </div>
         </div>
 
-        {/* Sign up card - glassmorphism effect */}
+        {/* Card */}
         <div className="bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-green-500/30 shadow-2xl shadow-green-900/50 p-4 sm:p-10">
-          
-          {/* Card header */}
+
           <div className="mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-green-400 mb-2">
               Create Account
@@ -191,10 +221,29 @@ const Signup = () => {
             </p>
           </div>
 
-          {/* Form fields */}
+          {/* ✅ Global success banner */}
+          {formSuccess && (
+            <div className="mb-5 flex items-center gap-2 bg-green-500/15 border border-green-500/40 text-green-300 text-sm px-4 py-3 rounded-xl">
+              <svg className="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              {formSuccess}
+            </div>
+          )}
+
+          {/* ❌ Global error banner */}
+          {formError && (
+            <div className="mb-5 flex items-start gap-2 bg-red-500/15 border border-red-500/40 text-red-300 text-sm px-4 py-3 rounded-xl">
+              <svg className="h-4 w-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+              <span>{formError}</span>
+            </div>
+          )}
+
           <div className="space-y-5">
-            
-            {/* Email field with icon and validation */}
+
+            {/* Email */}
             <div className="relative group">
               <label className="block text-sm font-medium text-green-300 mb-2">
                 Email Address <span className="text-red-400">*</span>
@@ -209,10 +258,14 @@ const Signup = () => {
                   type="email"
                   ref={emailRef}
                   placeholder="email@domain.com"
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 text-base"
+                  className={`w-full pl-12 pr-4 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border transition-all duration-200 text-base focus:outline-none focus:ring-2 focus:border-transparent ${
+                    validationErrors.email
+                      ? 'border-red-500/60 focus:ring-red-500'
+                      : 'border-green-500/30 focus:ring-green-500'
+                  }`}
                   onKeyDown={(e) => handleKeyDown(e, usernameRef)}
                   onBlur={(e) => validateEmail(e.target.value)}
-                  onChange={(e) => validateEmail(e.target.value)}
+                  onChange={(e) => { validateEmail(e.target.value); setFormError(''); }}
                 />
               </div>
               {validationErrors.email && (
@@ -225,7 +278,7 @@ const Signup = () => {
               )}
             </div>
 
-            {/* Username field with icon and validation */}
+            {/* Username */}
             <div className="relative group">
               <label className="block text-sm font-medium text-green-300 mb-2">
                 Username <span className="text-red-400">*</span>
@@ -240,10 +293,14 @@ const Signup = () => {
                   type="text"
                   ref={usernameRef}
                   placeholder="Choose a username"
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 text-base"
+                  className={`w-full pl-12 pr-4 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border transition-all duration-200 text-base focus:outline-none focus:ring-2 focus:border-transparent ${
+                    validationErrors.username
+                      ? 'border-red-500/60 focus:ring-red-500'
+                      : 'border-green-500/30 focus:ring-green-500'
+                  }`}
                   onKeyDown={(e) => handleKeyDown(e, passwordRef)}
                   onBlur={(e) => validateUsername(e.target.value)}
-                  onChange={(e) => validateUsername(e.target.value)}
+                  onChange={(e) => { validateUsername(e.target.value); setFormError(''); }}
                 />
               </div>
               {validationErrors.username && (
@@ -256,7 +313,7 @@ const Signup = () => {
               )}
             </div>
 
-            {/* Password field with icon, toggle, and strength meter */}
+            {/* Password */}
             <div className="relative group">
               <label className="block text-sm font-medium text-green-300 mb-2">
                 Password <span className="text-red-400">*</span>
@@ -271,9 +328,13 @@ const Signup = () => {
                   type={showPassword ? "text" : "password"}
                   ref={passwordRef}
                   placeholder="Create a strong password"
-                  className="w-full pl-12 pr-12 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 text-base"
+                  className={`w-full pl-12 pr-12 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border transition-all duration-200 text-base focus:outline-none focus:ring-2 focus:border-transparent ${
+                    validationErrors.password
+                      ? 'border-red-500/60 focus:ring-red-500'
+                      : 'border-green-500/30 focus:ring-green-500'
+                  }`}
                   onKeyDown={(e) => handleKeyDown(e, btnRef)}
-                  onChange={(e) => checkPasswordStrength(e.target.value)}
+                  onChange={(e) => { checkPasswordStrength(e.target.value); setFormError(''); }}
                 />
                 <button
                   type="button"
@@ -292,8 +353,8 @@ const Signup = () => {
                   )}
                 </button>
               </div>
-              
-              {/* Password strength indicator */}
+
+              {/* Password strength meter */}
               {passwordStrength.score > 0 && (
                 <div className="mt-3">
                   <div className="flex items-center justify-between mb-1">
@@ -308,14 +369,14 @@ const Signup = () => {
                     </span>
                   </div>
                   <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
-                    <div 
+                    <div
                       className={`h-full ${passwordStrength.color} transition-all duration-300`}
                       style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
                     />
                   </div>
                 </div>
               )}
-              
+
               {validationErrors.password && (
                 <p className="mt-2 text-sm text-red-400 flex items-center gap-1">
                   <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
@@ -328,11 +389,12 @@ const Signup = () => {
               {/* Password requirements */}
               <div className="mt-3 space-y-1">
                 <p className="text-xs text-slate-400">Password must contain:</p>
-                <ul className="text-xs text-slate-500 space-y-1 pl-4">
-                  <li className="flex items-center gap-2">
-                    <span className={passwordRef.current?.value && passwordRef.current.value.length >= 8 ? 'text-green-400' : ''}>
-                      • At least 8 characters
-                    </span>
+                <ul className="text-xs space-y-1 pl-4">
+                  <li className={`flex items-center gap-2 transition-colors ${
+                    passwordRef.current?.value && passwordRef.current.value.length >= 8
+                      ? 'text-green-400' : 'text-slate-500'
+                  }`}>
+                    • At least 8 characters
                   </li>
                   <li className="text-slate-600">• Mix of uppercase & lowercase (recommended)</li>
                   <li className="text-slate-600">• Numbers & special characters (recommended)</li>
@@ -340,22 +402,18 @@ const Signup = () => {
               </div>
             </div>
 
-            {/* Terms and privacy */}
+            {/* Terms */}
             <div className="pt-2">
               <p className="text-xs text-slate-400 leading-relaxed">
                 By signing up, you agree to our{' '}
-                <a href="#" className="text-green-400 hover:text-green-300 transition-colors underline">
-                  Terms of Service
-                </a>
+                <a href="#" className="text-green-400 hover:text-green-300 transition-colors underline">Terms of Service</a>
                 {' '}and{' '}
-                <a href="#" className="text-green-400 hover:text-green-300 transition-colors underline">
-                  Privacy Policy
-                </a>
+                <a href="#" className="text-green-400 hover:text-green-300 transition-colors underline">Privacy Policy</a>
               </p>
             </div>
           </div>
 
-          {/* Sign up button */}
+          {/* Submit button */}
           <div className="mt-8">
             <Button
               reference={btnRef}
@@ -376,13 +434,11 @@ const Signup = () => {
               <div className="w-full border-t border-slate-700"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-slate-900/40 text-slate-400">
-                Already have an account?
-              </span>
+              <span className="px-4 bg-slate-900/40 text-slate-400">Already have an account?</span>
             </div>
           </div>
 
-          {/* Sign in link */}
+          {/* Sign in button */}
           <button
             onClick={ToSignin}
             className="w-full py-3 px-4 bg-transparent border-2 border-green-500/50 text-green-400 rounded-xl font-semibold hover:bg-green-500/10 hover:border-green-400 transition-all duration-200 flex items-center justify-center gap-2 group"
@@ -399,9 +455,7 @@ const Signup = () => {
           <svg className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
           </svg>
-          <p className="text-slate-400 text-xs">
-            Your information is secure and encrypted
-          </p>
+          <p className="text-slate-400 text-xs">Your information is secure and encrypted</p>
         </div>
       </div>
     </div>
