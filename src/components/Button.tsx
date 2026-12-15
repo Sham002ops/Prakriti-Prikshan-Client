@@ -26,7 +26,7 @@ const transitionStyle = {
   "1": " transition ease-in-out delay-150 bg-green-700 hover:-translate-y-1 hover:scale-110 hover:bg-green-700 duration-150",
   "2": " transition ease-in-out delay-150 bg-green-700 hover:-translate-y-1 hover:scale-110 hover:bg-green-700 duration-300",
   "3": " transition ease-in-out delay-150 bg-white hover:-translate-y-1 hover:scale-110 hover:bg-white duration-300",
-  "4": " transition ease-in-out delay-150 bg-red-500 text-red-500 hover:-translate-y-1 hover:scale-110 hover:bg-red-600 hover:text-white duration-150"
+  "4": " transition ease-in-out delay-150 bg-red-600 text-white hover:-translate-y-0.5 hover:bg-red-700 duration-150"
 } 
 const sizeStyles = {
   "xs" : "py-1 px-1",

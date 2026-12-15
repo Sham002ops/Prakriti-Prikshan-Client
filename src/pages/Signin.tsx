@@ -1,9 +1,15 @@
 import { useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
-import { BACKEND_URL } from '../Config';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
 import { ProcessingIcon } from '../components/ProcessingIcon';
+import { apiClient, extractApiErrorMessage, isBackendConfigured } from '../Config';
+import { AuthUser, useAuth } from '../context/AuthContext';
+
+interface SigninResponse {
+  token?: string;
+  user?: AuthUser;
+  message?: string;
+}
 
 const Signin = () => {
   const usernameRef = useRef<HTMLInputElement>(null);
@@ -11,74 +17,74 @@ const Signin = () => {
   const btnRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
+  const redirectTarget =
+    (location.state as { from?: string } | null)?.from || '/home';
 
   const handleKeyDown = (
     e: React.KeyboardEvent<HTMLInputElement>,
     nextRef: React.RefObject<HTMLInputElement> | React.RefObject<HTMLButtonElement>
   ) => {
-    if (e.key === "Enter") {
-      nextRef.current?.focus();
-      nextRef.current?.click();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (nextRef === btnRef) {
+        void signin();
+      } else {
+        nextRef.current?.focus();
+      }
     }
   };
 
   async function signin() {
     if (loading) return;
+    setFormError('');
+
+    const username = usernameRef.current?.value?.trim() || '';
+    const password = passwordRef.current?.value || '';
+
+    if (!username || !password) {
+      setFormError('Please enter both username and password.');
+      return;
+    }
+
+    if (!isBackendConfigured) {
+      setFormError('Backend API URL is not configured.');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const username = usernameRef.current?.value;
-      const password = passwordRef.current?.value;
-      
-      if (!username || !password) {
-        alert("Please fill in all fields");
-        setLoading(false);
-        return;
-      }
-
-      const response = await axios.post(`${BACKEND_URL}/api/signin`, {
+      const response = await apiClient.post<SigninResponse>('/api/signin', {
         username,
         password,
       });
 
       const jwt = response.data.token;
-
-      if (jwt !== undefined) {
-        localStorage.setItem("token", jwt);
-        console.log("JWT Token:", jwt);
-        localStorage.setItem("loggedIn", "true");
-        navigate("/home");
+      if (jwt) {
+        login(jwt, response.data.user ?? null);
+        navigate(redirectTarget, { replace: true });
       } else {
-        alert(response.data.message);
+        setFormError(response.data.message || 'Sign in failed. Please try again.');
       }
     } catch (error: unknown) {
-      if (axios.isAxiosError(error) && error.response?.data?.message) {
-        alert("Password doesn't match.");
-      } else {
-        alert("An unexpected error occurred.");
-      }
+      setFormError(extractApiErrorMessage(error, 'Invalid username or password.'));
     } finally {
       setLoading(false);
     }
   }
 
-  function ToSignup() {
-    navigate("/signup");
-  }
-
   return (
     <div className="relative min-h-screen w-full bg-gradient-to-br from-green-900 to-slate-800 flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
-      
-      {/* Background decorative blobs - unchanged */}
       <div className="absolute bg-slate-900 opacity-30 h-48 w-48 rounded-full top-[-40px] left-[-40px] blur-2xl animate-float" />
       <div className="absolute bg-green-300 opacity-30 h-36 w-36 rounded-full bottom-[80px] right-[60px] blur-2xl animate-float-slow" />
       <div className="absolute bg-green-100 opacity-20 h-72 w-72 rounded-full bottom-[-100px] left-[60px] blur-3xl animate-float" />
 
-      {/* Main container */}
       <div className="z-20 w-full max-w-md">
-        
-        {/* Header section - improved spacing and typography */}
         <div className="text-center mb-2">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3">
             <span className="bg-gradient-to-r from-green-400 via-emerald-500 to-green-600 bg-clip-text text-transparent drop-shadow-lg">
@@ -88,16 +94,12 @@ const Signin = () => {
           <p className="text-green-200 text-sm sm:text-base font-light tracking-wide">
             Ayurvedic Constitution Analysis
           </p>
-          <div className=' flex justify-center items-center '>
-              <img src="/logo.png" alt="" className="w-24 h-20 "/>
+          <div className="flex justify-center items-center">
+            <img src="/logo.png" alt="Prakriti Parikshan logo" className="w-24 h-20 object-contain" />
           </div>
         </div>
-        
 
-        {/* Sign in card - glassmorphism effect */}
         <div className="bg-slate-900/40 backdrop-blur-xl rounded-2xl border border-green-500/30 shadow-2xl shadow-green-900/50 p-8 sm:p-10">
-          
-          {/* Card header */}
           <div className="mb-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-green-400 mb-2">
               Welcome Back
@@ -107,42 +109,60 @@ const Signin = () => {
             </p>
           </div>
 
-          {/* Form fields */}
+          {formError && (
+            <div
+              role="alert"
+              className="mb-5 flex items-start gap-2 bg-red-500/15 border border-red-500/40 text-red-300 text-sm px-4 py-3 rounded-xl"
+            >
+              <span>{formError}</span>
+            </div>
+          )}
+
           <div className="space-y-5">
-            
-            {/* Username field with icon */}
             <div className="relative group">
+              <label htmlFor="signin-username" className="sr-only">
+                Username
+              </label>
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <svg className="h-5 w-5 text-green-400 group-focus-within:text-green-300 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               </div>
               <input
+                id="signin-username"
                 type="text"
                 ref={usernameRef}
                 placeholder="Username"
+                autoComplete="username"
+                onChange={() => setFormError('')}
                 className="w-full pl-12 pr-4 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 text-base"
                 onKeyDown={(e) => handleKeyDown(e, passwordRef)}
               />
             </div>
 
-            {/* Password field with icon and toggle */}
             <div className="relative group">
+              <label htmlFor="signin-password" className="sr-only">
+                Password
+              </label>
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <svg className="h-5 w-5 text-green-400 group-focus-within:text-green-300 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               </div>
               <input
-                type={showPassword ? "text" : "password"}
+                id="signin-password"
+                type={showPassword ? 'text' : 'password'}
                 ref={passwordRef}
                 placeholder="Password"
+                autoComplete="current-password"
+                onChange={() => setFormError('')}
                 className="w-full pl-12 pr-12 py-3.5 bg-slate-800/50 backdrop-blur-sm text-white placeholder-slate-400 rounded-xl border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 text-base"
                 onKeyDown={(e) => handleKeyDown(e, btnRef)}
               />
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((prev) => !prev)}
                 className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-green-400 transition-colors"
               >
                 {showPassword ? (
@@ -157,37 +177,25 @@ const Signin = () => {
                 )}
               </button>
             </div>
-
-            {/* Forgot password link */}
-            <div className="flex justify-end">
-              <button
-                type="button"
-                className="text-sm text-green-400 hover:text-green-300 transition-colors font-medium"
-              >
-                Forgot password?
-              </button>
-            </div>
           </div>
 
-          {/* Sign in button */}
           <div className="mt-8">
             <Button
               reference={btnRef}
               size="md"
               transition="1"
-              onClick={signin}
+              onClick={() => void signin()}
               variant="primary"
               fullWidth={true}
               loading={loading}
-              text={loading ? "Signing in..." : "Sign In"}
+              text={loading ? 'Signing in...' : 'Sign In'}
               endIcon={loading ? <ProcessingIcon /> : <></>}
             />
           </div>
 
-          {/* Divider */}
           <div className="relative my-8">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-700"></div>
+              <div className="w-full border-t border-slate-700" />
             </div>
             <div className="relative flex justify-center text-sm">
               <span className="px-4 bg-slate-900/40 text-slate-400">
@@ -196,9 +204,9 @@ const Signin = () => {
             </div>
           </div>
 
-          {/* Sign up link */}
           <button
-            onClick={ToSignup}
+            type="button"
+            onClick={() => navigate('/signup')}
             className="w-full py-3 px-4 bg-transparent border-2 border-green-500/50 text-green-400 rounded-xl font-semibold hover:bg-green-500/10 hover:border-green-400 transition-all duration-200 flex items-center justify-center gap-2 group"
           >
             Create an account
@@ -208,13 +216,9 @@ const Signin = () => {
           </button>
         </div>
 
-        {/* Footer info */}
         <div className="mt-6 text-center">
           <p className="text-slate-400 text-xs sm:text-sm">
-            By signing in, you agree to our{' '}
-            <a href="#" className="text-green-400 hover:text-green-300 transition-colors">
-              Terms & Conditions
-            </a>
+            Educational prototype only — not medical advice.
           </p>
         </div>
       </div>
