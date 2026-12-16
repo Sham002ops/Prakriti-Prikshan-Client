@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
-import { Stethoscope, User } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { DemoAccessSection } from '../../components/demo/DemoAccessSection';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { InputField } from '../../components/ui/Input';
 import { apiClient, extractApiErrorMessage, isBackendConfigured } from '../../Config';
-import { AuthUser, DemoRole, getDefaultDashboardPath, useAuth } from '../../context/AuthContext';
+import { AuthUser, getDefaultDashboardPath, useAuth } from '../../context/AuthContext';
 import { PublicLayout } from '../../layouts/PublicLayout';
 
 interface SigninResponse {
@@ -18,15 +18,15 @@ export default function SigninPage() {
   const usernameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
-  const [demoLoadingRole, setDemoLoadingRole] = useState<DemoRole | null>(null);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, startDemo } = useAuth();
+  const { login } = useAuth();
 
   const fromState = (location.state as { from?: string } | null)?.from;
-  const anyBusy = loading || demoLoadingRole !== null;
+  const anyBusy = loading || demoBusy;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -70,20 +70,6 @@ export default function SigninPage() {
       setFormError(extractApiErrorMessage(error, 'Invalid username or password.'));
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function handleDemoAccess(role: DemoRole) {
-    if (anyBusy) return;
-    setFormError('');
-    setDemoLoadingRole(role);
-    try {
-      const demoUser = await startDemo(role);
-      navigate(getDefaultDashboardPath(demoUser), { replace: true });
-    } catch (error) {
-      setFormError(extractApiErrorMessage(error, 'Could not start demo session. Please try again.'));
-    } finally {
-      setDemoLoadingRole(null);
     }
   }
 
@@ -148,51 +134,11 @@ export default function SigninPage() {
               </div>
             </form>
 
-            {/* Demo Access Section */}
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                <div className="w-full border-t border-[#202E35]/10" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 text-[#627580]">or explore</span>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  fullWidth
-                  loading={demoLoadingRole === 'patient'}
-                  disabled={anyBusy}
-                  leftIcon={<User className="h-4 w-4 text-[#28654D]" aria-hidden="true" />}
-                  onClick={() => void handleDemoAccess('patient')}
-                >
-                  {demoLoadingRole === 'patient' ? 'Opening demo...' : 'Try Patient Demo'}
-                </Button>
-                <p className="mt-1 text-center text-xs text-[#627580]">
-                  No registration required.
-                </p>
-              </div>
-
-              <div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  fullWidth
-                  loading={demoLoadingRole === 'doctor'}
-                  disabled={anyBusy}
-                  leftIcon={<Stethoscope className="h-4 w-4 text-[#35C4D8]" aria-hidden="true" />}
-                  onClick={() => void handleDemoAccess('doctor')}
-                >
-                  {demoLoadingRole === 'doctor' ? 'Opening demo...' : 'Try Doctor Demo'}
-                </Button>
-                <p className="mt-1 text-center text-xs text-[#627580]">
-                  Explore the clinical workspace without registering.
-                </p>
-              </div>
-            </div>
+            <DemoAccessSection
+              disabled={loading}
+              onError={setFormError}
+              onBusyChange={setDemoBusy}
+            />
 
             <div className="mt-6 pt-5 border-t border-[#202E35]/10 space-y-2 text-center text-sm">
               <p className="text-[#627580]">

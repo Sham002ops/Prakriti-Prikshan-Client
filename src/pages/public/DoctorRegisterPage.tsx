@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { DemoAccessSection } from '../../components/demo/DemoAccessSection';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { InputField, TextareaField } from '../../components/ui/Input';
@@ -31,6 +32,7 @@ export default function DoctorRegisterPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
@@ -75,7 +77,7 @@ export default function DoctorRegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (loading) return;
+    if (loading || demoBusy) return;
     setFormError('');
     setFormSuccess('');
 
@@ -261,10 +263,17 @@ export default function DoctorRegisterPage() {
                 placeholder="Brief clinical background and areas of focus..."
               />
 
-              <Button type="submit" variant="dark" fullWidth size="lg" loading={loading}>
+              <Button type="submit" variant="dark" fullWidth size="lg" loading={loading} disabled={loading || demoBusy}>
                 {loading ? 'Submitting Application...' : 'Submit Practitioner Application'}
               </Button>
             </form>
+
+            <DemoAccessSection
+              layout="row"
+              disabled={loading}
+              onError={setFormError}
+              onBusyChange={setDemoBusy}
+            />
 
             <p className="mt-5 pt-4 border-t border-[#202E35]/10 text-center text-sm text-[#627580]">
               Already registered?{' '}

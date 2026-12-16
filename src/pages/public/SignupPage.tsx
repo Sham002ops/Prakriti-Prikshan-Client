@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { DemoAccessSection } from '../../components/demo/DemoAccessSection';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { InputField } from '../../components/ui/Input';
@@ -25,6 +26,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; username?: string; password?: string }>({});
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
@@ -52,7 +54,7 @@ export default function SignupPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (loading) return;
+    if (loading || demoBusy) return;
     setFormError('');
     setFormSuccess('');
 
@@ -183,11 +185,17 @@ export default function SignupPage() {
               />
 
               <div className="pt-1">
-                <Button type="submit" variant="dark" fullWidth loading={loading}>
+                <Button type="submit" variant="dark" fullWidth loading={loading} disabled={loading || demoBusy}>
                   {loading ? 'Creating Account...' : 'Create Account'}
                 </Button>
               </div>
             </form>
+
+            <DemoAccessSection
+              disabled={loading}
+              onError={setFormError}
+              onBusyChange={setDemoBusy}
+            />
 
             <p className="mt-6 pt-5 border-t border-[#202E35]/10 text-center text-sm text-[#627580]">
               Already have an account?{' '}

@@ -846,4 +846,40 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
     expect(screen.getByText('Demo Mode')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Edit Details/i })).not.toBeInTheDocument();
   });
+
+  it('displays Try Patient Demo and Try Doctor Demo on /signup and /doctor/register and launches Patient Demo from /signup', async () => {
+    const demoUser = {
+      id: 'demo-p-signup',
+      username: 'demo_patient_signup',
+      email: 'demo_patient_signup@demo.prakriti.local',
+      role: 'USER' as const,
+      fullName: 'Demo Patient',
+      isDemo: true,
+    };
+
+    const postSpy = vi.spyOn(apiClient, 'post').mockImplementation((async (url: string) => {
+      if (url === '/api/auth/demo') {
+        return { data: { token: 'demo-patient-signup-jwt', user: demoUser } };
+      }
+      return { data: {} };
+    }) as typeof apiClient.post);
+
+    mockMeAndRoutes(demoUser);
+
+    window.history.pushState({}, '', '/doctor/register');
+    const view = render(<App />);
+    expect(screen.getByRole('button', { name: /Try Patient Demo/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Try Doctor Demo/i })).toBeInTheDocument();
+    view.unmount();
+
+    window.history.pushState({}, '', '/signup');
+    render(<App />);
+    expect(screen.getByRole('button', { name: /Try Doctor Demo/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Try Patient Demo/i }));
+
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenCalledWith('/api/auth/demo', { role: 'patient' })
+    );
+    expect(await screen.findByText(/Welcome back, Demo Patient/i)).toBeInTheDocument();
+  });
 });
