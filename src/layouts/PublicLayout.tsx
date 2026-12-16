@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, Stethoscope, User, X } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
-import { getDefaultDashboardPath, useAuth } from '../context/AuthContext';
+import { DemoRole, getDefaultDashboardPath, useAuth } from '../context/AuthContext';
 
 export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { isAuthenticated, user } = useAuth();
+  const [demoMenuOpen, setDemoMenuOpen] = useState(false);
+  const [demoLoading, setDemoLoading] = useState<DemoRole | null>(null);
+  const [demoError, setDemoError] = useState<string | null>(null);
+  const { isAuthenticated, user, startDemo } = useAuth();
   const navigate = useNavigate();
 
   const navLinks = [
@@ -15,6 +18,22 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     { label: 'AI Assistant', to: isAuthenticated ? '/app/ai' : '/login' },
     { label: 'For Doctors', to: '/for-doctors' },
   ];
+
+  async function handleLaunchDemo(role: DemoRole) {
+    if (demoLoading) return;
+    setDemoError(null);
+    setDemoLoading(role);
+    try {
+      const demoUser = await startDemo(role);
+      setDemoMenuOpen(false);
+      setMobileOpen(false);
+      navigate(getDefaultDashboardPath(demoUser), { replace: true });
+    } catch {
+      setDemoError('Unable to start demo session right now.');
+    } finally {
+      setDemoLoading(null);
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F9F6] text-[#20332B]">
@@ -37,13 +56,69 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5">
             {isAuthenticated ? (
               <Button size="sm" onClick={() => navigate(getDefaultDashboardPath(user))}>
                 Open Workspace
               </Button>
             ) : (
               <>
+                <div className="relative">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-expanded={demoMenuOpen}
+                    aria-haspopup="menu"
+                    rightIcon={<ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
+                    loading={demoLoading !== null}
+                    onClick={() => setDemoMenuOpen((o) => !o)}
+                  >
+                    {demoLoading ? 'Opening demo...' : 'Try Demo'}
+                  </Button>
+
+                  {demoMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 mt-2 w-60 rounded-xl border border-[#DCE5DE] bg-white shadow-lg py-1.5 z-50"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={demoLoading !== null}
+                        onClick={() => void handleLaunchDemo('patient')}
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#F7F9F6] flex items-start gap-2.5 transition-colors disabled:opacity-60"
+                      >
+                        <User className="h-4 w-4 text-[#28654D] shrink-0 mt-0.5" />
+                        <span>
+                          <span className="block text-sm font-medium text-[#20332B]">
+                            Explore as Patient
+                          </span>
+                          <span className="block text-xs text-[#64756B]">
+                            No registration required
+                          </span>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={demoLoading !== null}
+                        onClick={() => void handleLaunchDemo('doctor')}
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#F7F9F6] flex items-start gap-2.5 transition-colors disabled:opacity-60"
+                      >
+                        <Stethoscope className="h-4 w-4 text-[#28654D] shrink-0 mt-0.5" />
+                        <span>
+                          <span className="block text-sm font-medium text-[#20332B]">
+                            Explore as Doctor
+                          </span>
+                          <span className="block text-xs text-[#64756B]">
+                            Fictional clinical workspace
+                          </span>
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
                   Sign In
                 </Button>
@@ -63,6 +138,12 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+
+        {demoError && (
+          <div className="border-t border-[#F5BDBD] bg-[#FDECEC] px-4 py-2 text-center text-xs text-[#991B1B]">
+            {demoError}
+          </div>
+        )}
 
         {mobileOpen && (
           <div className="md:hidden border-t border-[#DCE5DE] bg-white px-4 py-4 space-y-3">
@@ -92,6 +173,28 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 </Button>
               ) : (
                 <>
+                  <Button
+                    variant="secondary"
+                    fullWidth
+                    size="sm"
+                    loading={demoLoading === 'patient'}
+                    disabled={demoLoading !== null}
+                    leftIcon={<User className="h-4 w-4" />}
+                    onClick={() => void handleLaunchDemo('patient')}
+                  >
+                    {demoLoading === 'patient' ? 'Opening demo...' : 'Explore as Patient'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    fullWidth
+                    size="sm"
+                    loading={demoLoading === 'doctor'}
+                    disabled={demoLoading !== null}
+                    leftIcon={<Stethoscope className="h-4 w-4 text-[#28654D]" />}
+                    onClick={() => void handleLaunchDemo('doctor')}
+                  >
+                    {demoLoading === 'doctor' ? 'Opening demo...' : 'Explore as Doctor'}
+                  </Button>
                   <Button
                     variant="outline"
                     fullWidth

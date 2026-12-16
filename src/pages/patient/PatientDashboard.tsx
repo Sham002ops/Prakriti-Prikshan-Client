@@ -19,9 +19,10 @@ export default function PatientDashboard() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <Badge variant="sage">Patient Account</Badge>
+                {user?.isDemo && <Badge variant="success">Profile status: Complete</Badge>}
               </div>
               <h2 className="text-xl font-semibold text-[#20332B]">
-                Welcome back, {user?.username || 'Patient'}
+                Welcome back, {user?.fullName || user?.username || 'Patient'}
               </h2>
               <p className="text-sm text-[#64756B] max-w-2xl">
                 Complete the 18-question Prakriti assessment prototype or ask educational Ayurveda questions in the AI Assistant.
@@ -94,6 +95,10 @@ export default function PatientDashboard() {
             </CardHeader>
             <CardContent className="space-y-2.5 text-sm">
               <div className="flex justify-between gap-2">
+                <span className="text-[#64756B]">Name</span>
+                <span className="font-medium text-[#20332B]">{user?.fullName || user?.username || '—'}</span>
+              </div>
+              <div className="flex justify-between gap-2">
                 <span className="text-[#64756B]">Username</span>
                 <span className="font-medium text-[#20332B]">{user?.username || '—'}</span>
               </div>
@@ -104,9 +109,14 @@ export default function PatientDashboard() {
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-[#64756B]">Role</span>
+                <span className="text-[#64756B]">Account type</span>
                 <Badge variant="neutral">Patient</Badge>
               </div>
+              {user?.isDemo && (
+                <p className="pt-2 border-t border-[#DCE5DE] text-xs text-[#64756B]">
+                  Profile status: Complete · Email and password modifications are disabled in Demo Mode.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>

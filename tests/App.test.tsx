@@ -711,4 +711,134 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
 
     expect(await screen.findByText(/Verified Practitioner Access Required/i)).toBeInTheDocument();
   });
+
+  it('supports one-click Try Patient Demo from /login, displays Demo Mode banner, and exits demo cleanly', async () => {
+    const demoUser = {
+      id: 'demo-p-1',
+      username: 'demo_patient_12345',
+      email: 'demo_patient_12345@demo.prakriti.local',
+      role: 'USER' as const,
+      fullName: 'Demo Patient',
+      isDemo: true,
+      demoAiLimit: 5,
+      demoAiUsed: 0,
+    };
+
+    const postSpy = vi.spyOn(apiClient, 'post').mockImplementation((async (url: string) => {
+      if (url === '/api/auth/demo') {
+        return { data: { token: 'demo-patient-jwt', user: demoUser } };
+      }
+      if (url === '/api/auth/demo/logout') {
+        return { data: { message: 'Demo session ended' } };
+      }
+      return { data: {} };
+    }) as typeof apiClient.post);
+
+    mockMeAndRoutes(demoUser);
+
+    window.history.pushState({}, '', '/login');
+    render(<App />);
+
+    expect(screen.getByText('or explore')).toBeInTheDocument();
+    expect(screen.getByText('No registration required.')).toBeInTheDocument();
+    expect(screen.getByText('Explore the clinical workspace without registering.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Try Patient Demo/i }));
+
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenCalledWith('/api/auth/demo', { role: 'patient' })
+    );
+    expect(
+      await screen.findByText('Demo Mode — You are exploring fictional data.')
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Welcome back, Demo Patient/i)).toBeInTheDocument();
+    expect(screen.getByText('Profile status: Complete')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exit Demo' }));
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenCalledWith(
+        '/api/auth/demo/logout',
+        {},
+        { headers: { Authorization: 'Bearer demo-patient-jwt' } }
+      )
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Sign in to Prakriti AI/i })
+    ).toBeInTheDocument();
+    expect(localStorage.getItem('token')).toBeNull();
+  });
+
+  it('launches Doctor Demo directly from LandingPage Try Demo menu without registration', async () => {
+    const demoDoctor = {
+      id: 'demo-d-1',
+      username: 'demo_doctor_abc',
+      email: 'demo_doctor_abc@demo.prakriti.local',
+      role: 'DOCTOR' as const,
+      doctorVerificationStatus: 'VERIFIED' as const,
+      doctorProfileId: 'demo-dp-1',
+      fullName: 'Dr. Ananya Kulkarni (Demo)',
+      isDemo: true,
+    };
+
+    const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValueOnce({
+      data: { token: 'demo-doctor-jwt', user: demoDoctor },
+    } as never);
+
+    mockMeAndRoutes(demoDoctor, (url) => {
+      if (url === '/api/doctors/me') {
+        return {
+          data: {
+            doctorProfile: {
+              id: 'demo-dp-1',
+              fullName: 'Dr. Ananya Kulkarni (Demo)',
+              qualification: 'BAMS, MD',
+              specialization: 'Kayachikitsa',
+              registrationNumber: 'DEMO-ABC',
+              registrationAuthority: 'NCISM (Demo Showcase)',
+              clinicName: 'Prana Demo Ayurveda Clinic',
+              verificationStatus: 'VERIFIED',
+            },
+            clinic: { id: 'demo-clinic-1', name: 'Prana Demo Ayurveda Clinic' },
+          },
+        };
+      }
+      if (url === '/api/doctors/dashboard') {
+        return {
+          data: {
+            clinic: { id: 'demo-clinic-1', name: 'Prana Demo Ayurveda Clinic' },
+            metrics: {
+              authorizedPatients: 8,
+              appointmentsToday: 1,
+              upcomingAppointments: 4,
+              completedConsultations: 4,
+              pendingFollowUps: 3,
+              overdueFollowUps: 1,
+            },
+            recentPatients: [],
+            recentConsultations: [],
+            upcomingAppointmentsList: [],
+            followUpAlerts: [],
+          },
+        };
+      }
+      return undefined;
+    });
+
+    window.history.pushState({}, '', '/');
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Try Demo/i }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Explore as Doctor/i }));
+
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenCalledWith('/api/auth/demo', { role: 'doctor' })
+    );
+    expect(
+      await screen.findByText(/Prana Demo Ayurveda Clinic · Verified Ayurvedic Workspace/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Demo Mode — You are exploring fictional data.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Edit Details/i })).not.toBeInTheDocument();
+  });
 });

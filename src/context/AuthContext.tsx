@@ -13,7 +13,13 @@ export interface AuthUser {
   doctorVerificationStatus?: DoctorVerificationStatus;
   doctorProfileId?: string;
   fullName?: string;
+  isDemo?: boolean;
+  demoExpiresAt?: string;
+  demoAiLimit?: number;
+  demoAiUsed?: number;
 }
+
+export type DemoRole = 'patient' | 'doctor';
 
 interface AuthContextValue {
   token: string | null;
@@ -21,6 +27,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isCheckingSession: boolean;
   login: (token: string, user?: AuthUser | null) => void;
+  startDemo: (role: DemoRole) => Promise<AuthUser>;
   refreshUser: () => Promise<AuthUser | null>;
   logout: () => void;
 }
@@ -57,6 +64,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 
   const logout = useCallback(() => {
+    const activeToken = localStorage.getItem('token');
+    const activeUser = readStoredUser();
+    if (activeToken && activeUser?.isDemo && isBackendConfigured) {
+      apiClient
+        .post(
+          '/api/auth/demo/logout',
+          {},
+          { headers: { Authorization: `Bearer ${activeToken}` } }
+        )
+        .catch(() => undefined);
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('loggedIn');
     localStorage.removeItem('user');
@@ -74,6 +92,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setToken(nextToken);
   }, []);
+
+  const startDemo = useCallback(
+    async (role: DemoRole): Promise<AuthUser> => {
+      if (!isBackendConfigured) {
+        throw new Error('Backend API URL is not configured.');
+      }
+      const res = await apiClient.post<{ token?: string; user?: AuthUser }>('/api/auth/demo', {
+        role,
+      });
+      const jwt = res.data?.token;
+      const demoUser = res.data?.user;
+      if (!jwt || !demoUser) {
+        throw new Error('Demo session could not be initialized.');
+      }
+      login(jwt, demoUser);
+      return demoUser;
+    },
+    [login]
+  );
 
   const refreshUser = useCallback(async (): Promise<AuthUser | null> => {
     if (!token || !isBackendConfigured) return null;
@@ -135,10 +172,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isAuthenticated: Boolean(token),
       isCheckingSession,
       login,
+      startDemo,
       refreshUser,
       logout,
     }),
-    [token, user, isCheckingSession, login, refreshUser, logout]
+    [token, user, isCheckingSession, login, startDemo, refreshUser, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

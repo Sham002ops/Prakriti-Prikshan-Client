@@ -31,7 +31,7 @@ import {
 } from '../../types/clinical';
 
 export default function DoctorDashboard() {
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [profile, setProfile] = useState<DoctorProfileSummary | null>(null);
   const [clinic, setClinic] = useState<DoctorClinicSummary | null>(null);
   const [dashboard, setDashboard] = useState<DoctorDashboardResponse | null>(null);
@@ -520,7 +520,7 @@ export default function DoctorDashboard() {
                   Registered details reviewed during administrator verification.
                 </CardDescription>
               </div>
-              {status !== 'SUSPENDED' && (
+              {status !== 'SUSPENDED' && !user?.isDemo && (
                 <Button
                   variant="outline"
                   size="sm"
