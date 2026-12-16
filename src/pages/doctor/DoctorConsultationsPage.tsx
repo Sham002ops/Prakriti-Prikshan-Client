@@ -81,14 +81,14 @@ export default function DoctorConsultationsPage() {
             <CardContent className="p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <form onSubmit={handleSearch} className="flex flex-1 gap-2 max-w-md">
                 <div className="relative flex-1">
-                  <Search className="h-4 w-4 text-[#737E7A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="h-4 w-4 text-[#627580] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="search"
                     aria-label="Search consultations"
                     placeholder="Search patient, complaints, notes..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    className="w-full h-10 rounded-full border border-[#E5E9E7] bg-[#F5F6F8] pl-10 pr-4 text-sm text-[#202927] placeholder-[#98A29E] focus:bg-white focus:border-[#28654D] focus:outline-none"
+                    className="w-full h-10 rounded-full border border-[#202E35]/10 bg-white/60 pl-10 pr-4 text-sm text-[#202E35] placeholder-[#98A29E] focus:bg-white focus:border-[#28654D] focus:outline-none"
                   />
                 </div>
                 <Button type="submit" variant="secondary">
@@ -96,7 +96,7 @@ export default function DoctorConsultationsPage() {
                 </Button>
               </form>
 
-              <div className="inline-flex rounded-full border border-[#E5E9E7] bg-[#F5F6F8] p-1 self-start lg:self-auto">
+              <div className="inline-flex rounded-full border border-[#202E35]/10 bg-white/60 p-1 self-start lg:self-auto">
                 {(['ALL', 'DRAFT', 'COMPLETED'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -107,8 +107,8 @@ export default function DoctorConsultationsPage() {
                     }}
                     className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
                       statusFilter === tab
-                        ? 'bg-[#203032] text-white'
-                        : 'text-[#737E7A] hover:text-[#202927]'
+                        ? 'dark-charcoal-gradient text-white'
+                        : 'text-[#627580] hover:text-[#202E35]'
                     }`}
                   >
                     {tab === 'ALL' ? 'All' : tab === 'DRAFT' ? 'Drafts' : 'Completed'}
@@ -145,7 +145,7 @@ export default function DoctorConsultationsPage() {
                   return (
                     <div
                       key={c.id}
-                      className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-[#F5F6F8]/60 transition-colors"
+                      className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-white/45 transition-colors"
                     >
                       <div className="flex items-start gap-3.5 min-w-0">
                         <PatientAvatar name={patientName} size="md" />
@@ -153,18 +153,18 @@ export default function DoctorConsultationsPage() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <Link
                               to={`/doctor/consultations/${c.id}`}
-                              className="text-sm font-semibold text-[#202927] hover:text-[#28654D]"
+                              className="text-sm font-semibold text-[#202E35] hover:text-[#28654D]"
                             >
                               {patientName}
                             </Link>
                             <Badge variant={c.status === 'COMPLETED' ? 'success' : 'lavender'} dot>
                               {c.status}
                             </Badge>
-                            <span className="text-xs text-[#737E7A]">
+                            <span className="text-xs text-[#627580]">
                               {formatShortDate(c.consultationDate)}
                             </span>
                           </div>
-                          <p className="text-sm text-[#737E7A] line-clamp-2">{c.chiefComplaints}</p>
+                          <p className="text-sm text-[#627580] line-clamp-2">{c.chiefComplaints}</p>
                           {c.followUpDate && (
                             <p className="text-xs text-[#98A29E]">
                               Target Follow-up: {formatShortDate(c.followUpDate)}
@@ -192,7 +192,7 @@ export default function DoctorConsultationsPage() {
               </div>
 
               {pagination.totalPages > 1 && (
-                <div className="px-5 py-3.5 border-t border-[#E5E9E7] flex items-center justify-between text-xs text-[#737E7A] bg-[#F5F6F8]/50">
+                <div className="px-5 py-3.5 border-t border-[#202E35]/10 flex items-center justify-between text-xs text-[#627580] bg-white/60/50">
                   <span>
                     Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
                   </span>

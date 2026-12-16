@@ -194,7 +194,7 @@ export default function DoctorAppointmentsPage() {
               </CardHeader>
               <CardContent>
                 {patients.length === 0 ? (
-                  <div className="text-sm text-[#737E7A] space-y-2">
+                  <div className="text-sm text-[#627580] space-y-2">
                     <p>Add an active patient record before booking an appointment.</p>
                     <Link to="/doctor/patients/new">
                       <Button size="sm">Add Patient</Button>
@@ -213,7 +213,7 @@ export default function DoctorAppointmentsPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div className="space-y-1.5">
-                        <label htmlFor="appt-patient" className="block text-[13px] font-medium text-[#202927]">
+                        <label htmlFor="appt-patient" className="block text-[13px] font-medium text-[#202E35]">
                           Patient <span className="text-[#EF6464]">*</span>
                         </label>
                         <select
@@ -222,7 +222,7 @@ export default function DoctorAppointmentsPage() {
                           onChange={(e) =>
                             setCreateForm((f) => ({ ...f, patientProfileId: e.target.value }))
                           }
-                          className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927]"
+                          className="w-full h-[42px] rounded-[12px] border border-[#202E35]/10 bg-white px-3 text-sm text-[#202E35]"
                         >
                           {patients.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -331,7 +331,7 @@ export default function DoctorAppointmentsPage() {
             </div>
 
             <div className="lg:col-span-7 space-y-4">
-              <div className="inline-flex rounded-full border border-[#E5E9E7] bg-white p-1 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
+              <div className="inline-flex rounded-full border border-[#202E35]/10 bg-white p-1 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
                 {(['upcoming', 'today', 'past', 'all'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -339,8 +339,8 @@ export default function DoctorAppointmentsPage() {
                     onClick={() => setScope(tab)}
                     className={`px-3.5 py-1.5 text-xs font-medium rounded-full capitalize transition-colors cursor-pointer ${
                       scope === tab
-                        ? 'bg-[#203032] text-white'
-                        : 'text-[#737E7A] hover:text-[#202927]'
+                        ? 'dark-charcoal-gradient text-white'
+                        : 'text-[#627580] hover:text-[#202E35]'
                     }`}
                   >
                     {tab}
@@ -375,7 +375,7 @@ export default function DoctorAppointmentsPage() {
                       return (
                         <div
                           key={appt.id}
-                          className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-[#F5F6F8]/60 transition-colors"
+                          className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-white/45 transition-colors"
                         >
                           <div className="flex items-start gap-3 min-w-0">
                             <PatientAvatar name={patientName} size="md" />
@@ -383,7 +383,7 @@ export default function DoctorAppointmentsPage() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <Link
                                   to={`/doctor/patients/${appt.patientProfileId}`}
-                                  className="text-sm font-semibold text-[#202927] hover:text-[#28654D]"
+                                  className="text-sm font-semibold text-[#202E35] hover:text-[#28654D]"
                                 >
                                   {patientName}
                                 </Link>
@@ -402,7 +402,7 @@ export default function DoctorAppointmentsPage() {
                                   {appt.status}
                                 </Badge>
                               </div>
-                              <p className="text-sm text-[#737E7A]">{appt.reason}</p>
+                              <p className="text-sm text-[#627580]">{appt.reason}</p>
                               <p className="text-xs text-[#98A29E] tabular-nums">
                                 {formatDateTime(appt.scheduledAt)} · {appt.durationMinutes} min
                               </p>

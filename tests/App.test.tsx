@@ -216,7 +216,7 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
     render(<App />);
 
     expect(await screen.findByText(/Welcome back, asha/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Start Prakriti Assessment/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Start Assessment/i })).toBeInTheDocument();
   });
 
   it('keeps backward compatibility: /home redirects authenticated USER to /app/assessment', async () => {
@@ -750,10 +750,12 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
       expect(postSpy).toHaveBeenCalledWith('/api/auth/demo', { role: 'patient' })
     );
     expect(
-      await screen.findByText('Demo Mode — Exploring fictional data')
+      await screen.findByRole('status', { name: 'Demo Mode — Exploring fictional data' })
     ).toBeInTheDocument();
+    expect(screen.getByText('Demo Mode')).toBeInTheDocument();
     expect(screen.getByText(/Welcome back, Demo Patient/i)).toBeInTheDocument();
-    expect(screen.getByText('Profile status: Complete')).toBeInTheDocument();
+    expect(screen.getByText('Discover your Prakriti')).toBeInTheDocument();
+    expect(screen.queryByText('demo_patient_12345')).not.toBeInTheDocument();
     expect(screen.queryByText(/M7\.3|M7\.4|Milestone/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Exit Demo' }));
@@ -839,8 +841,9 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
       await screen.findByText(/Prana Demo Ayurveda Clinic · Verified Ayurvedic Workspace/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Demo Mode — Exploring fictional data')
+      screen.getByRole('status', { name: 'Demo Mode — Exploring fictional data' })
     ).toBeInTheDocument();
+    expect(screen.getByText('Demo Mode')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Edit Details/i })).not.toBeInTheDocument();
   });
 });

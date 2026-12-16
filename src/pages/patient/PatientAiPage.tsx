@@ -364,10 +364,10 @@ export default function PatientAiPage() {
       <Card className="flex overflow-hidden h-[calc(100vh-11.5rem)] min-h-[520px]">
         {/* Collapsible Conversation Sidebar */}
         {sidebarOpen && (
-          <aside className="hidden md:flex md:w-64 shrink-0 flex-col border-r border-[#E5E9E7] bg-[#F5F6F8]/60">
-            <div className="p-3.5 border-b border-[#E5E9E7] flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#202927]">
-                <History className="h-3.5 w-3.5 text-[#737E7A]" />
+          <aside className="hidden md:flex md:w-64 shrink-0 flex-col border-r border-[#202E35]/10 bg-white/45">
+            <div className="p-3.5 border-b border-[#202E35]/10 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#202E35]">
+                <History className="h-3.5 w-3.5 text-[#627580]" />
                 Conversations
               </span>
               <Button
@@ -381,7 +381,7 @@ export default function PatientAiPage() {
             </div>
             <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
               {conversations.length === 0 ? (
-                <p className="px-2.5 py-4 text-xs text-[#737E7A]">
+                <p className="px-2.5 py-4 text-xs text-[#627580]">
                   Your persisted Ayurvedic conversations will appear here.
                 </p>
               ) : (
@@ -392,8 +392,8 @@ export default function PatientAiPage() {
                     onClick={() => void handleSelectConversation(conv.id)}
                     className={`w-full text-left rounded-xl px-3 py-2 text-xs transition-colors flex items-center gap-2 cursor-pointer ${
                       activeConvId === conv.id
-                        ? 'bg-[#203032] text-white font-medium'
-                        : 'text-[#202927] hover:bg-white'
+                        ? 'dark-charcoal-gradient text-white font-medium'
+                        : 'text-[#202E35] hover:bg-white'
                     }`}
                   >
                     <MessageSquare className="h-3.5 w-3.5 shrink-0 opacity-75" />
@@ -406,14 +406,14 @@ export default function PatientAiPage() {
         )}
 
         {/* Main Chat Surface */}
-        <div className="flex-1 flex flex-col min-w-0 bg-white">
-          <div className="px-5 py-3.5 border-b border-[#E5E9E7] flex flex-wrap items-center justify-between gap-3">
+        <div className="flex-1 flex flex-col min-w-0 bg-white/75">
+          <div className="px-5 py-3.5 border-b border-[#202E35]/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 aria-label={sidebarOpen ? 'Hide conversation history' : 'Show conversation history'}
                 onClick={() => setSidebarOpen((o) => !o)}
-                className="hidden md:inline-flex p-1.5 rounded-lg border border-[#E5E9E7] text-[#737E7A] hover:text-[#202927] hover:bg-[#F5F6F8] cursor-pointer"
+                className="hidden md:inline-flex p-1.5 rounded-lg border border-[#202E35]/10 text-[#627580] hover:text-[#202E35] hover:bg-white/60 cursor-pointer"
               >
                 {sidebarOpen ? (
                   <PanelLeftClose className="h-4 w-4" />
@@ -421,11 +421,11 @@ export default function PatientAiPage() {
                   <PanelLeftOpen className="h-4 w-4" />
                 )}
               </button>
-              <div className="h-8 w-8 rounded-xl bg-[#203032] text-[#24C78E] flex items-center justify-center">
+              <div className="h-8 w-8 rounded-xl dark-charcoal-gradient text-[#24C78E] flex items-center justify-center">
                 <Sparkles className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-[#202927]">Educational Ayurveda Chat</h2>
+                <h2 className="text-sm font-semibold text-[#202E35]">Educational Ayurveda Chat</h2>
               </div>
               <Badge
                 variant={connected ? 'success' : connecting ? 'warning' : 'neutral'}
@@ -468,15 +468,15 @@ export default function PatientAiPage() {
           <div
             ref={messagesContainerRef}
             aria-live="polite"
-            className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F5F6F8]/70"
+            className="flex-1 overflow-y-auto p-5 space-y-4 bg-white/45"
           >
-            <div className="rounded-2xl border border-[#E5E9E7] bg-white px-4 py-3 text-xs sm:text-sm text-[#737E7A] max-w-2xl">
+            <div className="rounded-2xl border border-[#202E35]/10 bg-white px-4 py-3 text-xs sm:text-sm text-[#627580] max-w-2xl">
               Ask educational questions about Ayurveda, Prakriti, Dosha concepts, and daily routines. This assistant provides general educational guidance only, not medical diagnosis.
             </div>
 
             {messages.length === 0 && (
               <div className="space-y-2.5 pt-2">
-                <p className="text-xs font-medium text-[#737E7A]">Suggested conversation starters</p>
+                <p className="text-xs font-medium text-[#627580]">Suggested conversation starters</p>
                 <div className="flex flex-wrap gap-2">
                   {SUGGESTED_PROMPTS.map((starter) => (
                     <button
@@ -484,7 +484,7 @@ export default function PatientAiPage() {
                       type="button"
                       disabled={!connected || loading || demoAiRemaining === 0}
                       onClick={() => sendPrompt(starter)}
-                      className="rounded-full border border-[#E5E9E7] bg-white px-3.5 py-2 text-xs text-[#202927] hover:border-[#203032] hover:bg-[#F0F3F2] transition-colors disabled:opacity-50 cursor-pointer"
+                      className="rounded-full border border-[#202E35]/10 bg-white px-3.5 py-2 text-xs text-[#202E35] hover:border-[#28654D] hover:bg-[#F0F3F2] transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       {starter}
                     </button>
@@ -509,20 +509,20 @@ export default function PatientAiPage() {
             {messages.map((msg) =>
               msg.sender === 'user' ? (
                 <div key={msg.id} className="flex justify-end">
-                  <div className="rounded-[18px] rounded-br-sm bg-[#203032] text-white px-4 py-2.5 text-sm max-w-[80%] shadow-xs">
+                  <div className="rounded-[18px] rounded-br-sm dark-charcoal-gradient text-white px-4 py-2.5 text-sm max-w-[80%] shadow-xs">
                     {msg.text}
                   </div>
                 </div>
               ) : msg.sender === 'bot' ? (
                 <div key={msg.id} className="flex flex-col items-start gap-1.5">
-                  <div className="rounded-[18px] rounded-bl-sm border border-[#E5E9E7] bg-white text-[#202927] px-4 py-3 text-sm max-w-[85%] whitespace-pre-wrap leading-relaxed shadow-[0_2px_10px_rgba(32,48,50,0.03)]">
+                  <div className="rounded-[18px] rounded-bl-sm border border-[#202E35]/10 bg-white text-[#202E35] px-4 py-3 text-sm max-w-[85%] whitespace-pre-wrap leading-relaxed shadow-[0_2px_10px_rgba(32,48,50,0.03)]">
                     {msg.text || '...'}
                   </div>
                   {msg.text && !loading && (
                     <button
                       type="button"
                       onClick={() => void handleCopy(msg.id, msg.text)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-[#737E7A] hover:text-[#202927] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-[#627580] hover:text-[#202E35] cursor-pointer"
                     >
                       {copiedId === msg.id ? (
                         <>
@@ -558,14 +558,14 @@ export default function PatientAiPage() {
             )}
 
             {typing && (
-              <div className="flex items-center gap-2 text-xs text-[#737E7A]">
+              <div className="flex items-center gap-2 text-xs text-[#627580]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#24C78E]" />
                 <span>Generating response...</span>
               </div>
             )}
           </div>
 
-          <div className="p-4 border-t border-[#E5E9E7] bg-white flex items-center gap-2.5">
+          <div className="p-4 border-t border-[#202E35]/10 bg-white flex items-center gap-2.5">
             <label htmlFor="ai-chat-input" className="sr-only">
               Ask Prakriti AI
             </label>
@@ -581,7 +581,7 @@ export default function PatientAiPage() {
                   handleSendMessage();
                 }
               }}
-              className="flex-1 rounded-[12px] border border-[#E5E9E7] bg-[#F5F6F8] px-4 py-2.5 text-sm text-[#202927] placeholder-[#98A29E] focus:bg-white focus:outline-none focus:border-[#28654D] focus:ring-2 focus:ring-[#28654D]/15 disabled:opacity-55"
+              className="flex-1 rounded-[12px] border border-[#202E35]/10 bg-white/60 px-4 py-2.5 text-sm text-[#202E35] placeholder-[#98A29E] focus:bg-white focus:outline-none focus:border-[#28654D] focus:ring-2 focus:ring-[#28654D]/15 disabled:opacity-55"
             />
             <Button
               variant="dark"

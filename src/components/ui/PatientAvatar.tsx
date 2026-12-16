@@ -5,7 +5,7 @@ const AVATAR_TONES = [
   'bg-[#E8F8FB] text-[#177483] border-[#BBE9F0]',
   'bg-[#F3F0FF] text-[#6143BA] border-[#DDD4FE]',
   'bg-[#FDF6E2] text-[#8F650D] border-[#F4DF9F]',
-  'bg-[#F0F3F2] text-[#203032] border-[#E5E9E7]',
+  'bg-[#F0F3F2] text-[#203032] border-[#202E35]/10',
 ];
 
 function getInitials(name: string): string {

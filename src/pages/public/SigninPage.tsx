@@ -91,10 +91,10 @@ export default function SigninPage() {
     <PublicLayout>
       <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-[#202927]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#202E35]">
             Sign in to Prakriti AI
           </h1>
-          <p className="mt-1 text-sm text-[#737E7A]">
+          <p className="mt-1 text-sm text-[#627580]">
             Access your Patient, Doctor, or Administrator workspace
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function SigninPage() {
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="text-xs font-medium text-[#737E7A] hover:text-[#202927]"
+                    className="text-xs font-medium text-[#627580] hover:text-[#202E35]"
                   >
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
@@ -151,10 +151,10 @@ export default function SigninPage() {
             {/* Demo Access Section */}
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                <div className="w-full border-t border-[#E5E9E7]" />
+                <div className="w-full border-t border-[#202E35]/10" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 text-[#737E7A]">or explore</span>
+                <span className="bg-white px-3 text-[#627580]">or explore</span>
               </div>
             </div>
 
@@ -171,7 +171,7 @@ export default function SigninPage() {
                 >
                   {demoLoadingRole === 'patient' ? 'Opening demo...' : 'Try Patient Demo'}
                 </Button>
-                <p className="mt-1 text-center text-xs text-[#737E7A]">
+                <p className="mt-1 text-center text-xs text-[#627580]">
                   No registration required.
                 </p>
               </div>
@@ -188,20 +188,20 @@ export default function SigninPage() {
                 >
                   {demoLoadingRole === 'doctor' ? 'Opening demo...' : 'Try Doctor Demo'}
                 </Button>
-                <p className="mt-1 text-center text-xs text-[#737E7A]">
+                <p className="mt-1 text-center text-xs text-[#627580]">
                   Explore the clinical workspace without registering.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-[#E5E9E7] space-y-2 text-center text-sm">
-              <p className="text-[#737E7A]">
+            <div className="mt-6 pt-5 border-t border-[#202E35]/10 space-y-2 text-center text-sm">
+              <p className="text-[#627580]">
                 New Patient?{' '}
                 <Link to="/signup" className="font-medium text-[#28654D] hover:underline">
                   Create a Patient account
                 </Link>
               </p>
-              <p className="text-[#737E7A]">
+              <p className="text-[#627580]">
                 Ayurvedic Practitioner?{' '}
                 <Link to="/doctor/register" className="font-medium text-[#28654D] hover:underline">
                   Apply for Doctor registration

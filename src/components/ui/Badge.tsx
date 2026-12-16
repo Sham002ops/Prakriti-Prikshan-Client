@@ -10,7 +10,7 @@ export type BadgeVariant =
   | 'sage';
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
-  neutral: 'bg-[#F0F3F2] text-[#737E7A] border-[#E5E9E7]',
+  neutral: 'bg-[#F0F3F2] text-[#627580] border-[#202E35]/10',
   sage: 'bg-[#E9F3EE] text-[#28654D] border-[#CFE3D9]',
   success: 'bg-[#E8FAF3] text-[#157350] border-[#BCECD9]',
   warning: 'bg-[#FDF6E2] text-[#8F650D] border-[#F4DF9F]',

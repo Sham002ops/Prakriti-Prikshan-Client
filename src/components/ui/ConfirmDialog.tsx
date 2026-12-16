@@ -30,9 +30,9 @@ export const ConfirmDialog: React.FC<{
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#203032]/40 backdrop-blur-[1px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202E35]/45 backdrop-blur-xs p-4"
     >
-      <Card className="w-full max-w-md">
+      <Card variant="strong" className="w-full max-w-md">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
           <CardDescription>{description}</CardDescription>

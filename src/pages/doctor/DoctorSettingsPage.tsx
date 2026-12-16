@@ -112,7 +112,7 @@ export default function DoctorSettingsPage() {
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {user?.isDemo && (
-                    <div className="rounded-xl border border-[#E5E9E7] bg-[#F5F6F8] p-3.5 text-xs text-[#737E7A]">
+                    <div className="rounded-xl border border-[#202E35]/10 bg-white/60 p-3.5 text-xs text-[#627580]">
                       Credential and clinic registration settings are read-only in Demo Mode.
                     </div>
                   )}
@@ -218,18 +218,18 @@ export default function DoctorSettingsPage() {
                 {clinic ? (
                   <>
                     <div>
-                      <p className="text-xs text-[#737E7A]">Clinic</p>
-                      <p className="font-medium text-[#202927]">{clinic.name}</p>
+                      <p className="text-xs text-[#627580]">Clinic</p>
+                      <p className="font-medium text-[#202E35]">{clinic.name}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#737E7A] mb-1">Workspace Access</p>
+                      <p className="text-xs text-[#627580] mb-1">Workspace Access</p>
                       <Badge variant="success" dot>
                         Active
                       </Badge>
                     </div>
                   </>
                 ) : (
-                  <p className="text-xs text-[#737E7A]">
+                  <p className="text-xs text-[#627580]">
                     Clinic workspace provisions automatically once your practitioner profile is verified.
                   </p>
                 )}

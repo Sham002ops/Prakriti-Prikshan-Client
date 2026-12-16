@@ -62,7 +62,7 @@ export const ActivityTimeline: React.FC<{
   }, [events]);
 
   const filtered = useMemo(
-    () => (filter === 'ALL' ? events : events.filter((e) => e.category === filter)).slice(0, 8),
+    () => (filter === 'ALL' ? events : events.filter((e) => e.category === filter)).slice(0, 7),
     [events, filter]
   );
 
@@ -79,7 +79,7 @@ export const ActivityTimeline: React.FC<{
             const count = counts[cat.id];
             const pillClass =
               cat.id === 'ALL'
-                ? 'bg-[#F0F3F2] text-[#202927]'
+                ? 'bg-white text-[#202E35]'
                 : CATEGORY_BADGE[cat.id];
             return (
               <button
@@ -88,8 +88,8 @@ export const ActivityTimeline: React.FC<{
                 onClick={() => setFilter(cat.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer border ${
                   active
-                    ? 'border-[#203032] bg-[#203032] text-white'
-                    : 'border-[#E5E9E7] bg-white text-[#737E7A] hover:text-[#202927]'
+                    ? 'border-transparent dark-charcoal-gradient text-white'
+                    : 'border-white/75 bg-white/70 text-[#627580] hover:bg-white hover:text-[#202E35]'
                 }`}
               >
                 <span
@@ -113,48 +113,46 @@ export const ActivityTimeline: React.FC<{
             description="Patient registrations, consultations, appointments, and follow-ups appear chronologically here."
           />
         ) : (
-          <ol className="relative space-y-5 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-[#E5E9E7]">
+          <ol className="relative space-y-4 before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-px before:bg-[#202E35]/12">
             {filtered.map((ev) => (
               <li key={ev.id} className="relative pl-7">
                 <span
                   aria-hidden="true"
-                  className={`absolute left-0 top-1.5 h-3.5 w-3.5 rounded-full ring-4 ring-white ${
+                  className={`absolute left-0 top-1.5 h-3.5 w-3.5 rounded-full ring-4 ring-white/80 ${
                     CATEGORY_DOT[ev.category]
                   }`}
                 />
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                  <div className="min-w-0 space-y-1.5">
-                    {ev.to ? (
+                <div className="min-w-0 space-y-1.5">
+                  {ev.to ? (
+                    <Link
+                      to={ev.to}
+                      className="text-sm font-semibold text-[#202E35] hover:text-[#28654D] block truncate"
+                    >
+                      {ev.title}
+                    </Link>
+                  ) : (
+                    <p className="text-sm font-semibold text-[#202E35] truncate">{ev.title}</p>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg dark-charcoal-gradient px-2.5 py-1 text-[11px] font-medium text-white">
+                      <Calendar className="h-3 w-3 text-[#9ADBB9]" aria-hidden="true" />
+                      {formatDateTime(ev.timestamp)}
+                    </span>
+                    {ev.patientId ? (
                       <Link
-                        to={ev.to}
-                        className="text-sm font-semibold text-[#202927] hover:text-[#28654D] block truncate"
+                        to={`/doctor/patients/${ev.patientId}`}
+                        className="inline-flex items-center gap-1.5 text-xs text-[#627580] hover:text-[#202E35]"
                       >
-                        {ev.title}
+                        <PatientAvatar name={ev.patientName} size="sm" className="h-6 w-6 text-[10px]" />
+                        <span className="truncate max-w-[160px]">{ev.patientName}</span>
                       </Link>
                     ) : (
-                      <p className="text-sm font-semibold text-[#202927] truncate">{ev.title}</p>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#203032] px-2.5 py-1 text-[11px] font-medium text-white">
-                        <Calendar className="h-3 w-3 text-[#98A29E]" aria-hidden="true" />
-                        {formatDateTime(ev.timestamp)}
+                      <span className="inline-flex items-center gap-1.5 text-xs text-[#627580]">
+                        <PatientAvatar name={ev.patientName} size="sm" className="h-6 w-6 text-[10px]" />
+                        <span className="truncate max-w-[160px]">{ev.patientName}</span>
                       </span>
-                      {ev.patientId ? (
-                        <Link
-                          to={`/doctor/patients/${ev.patientId}`}
-                          className="inline-flex items-center gap-1.5 text-xs text-[#737E7A] hover:text-[#202927]"
-                        >
-                          <PatientAvatar name={ev.patientName} size="sm" className="h-6 w-6 text-[10px]" />
-                          <span className="truncate max-w-[160px]">{ev.patientName}</span>
-                        </Link>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 text-xs text-[#737E7A]">
-                          <PatientAvatar name={ev.patientName} size="sm" className="h-6 w-6 text-[10px]" />
-                          <span className="truncate max-w-[160px]">{ev.patientName}</span>
-                        </span>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
               </li>

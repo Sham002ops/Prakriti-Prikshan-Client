@@ -13,10 +13,10 @@ export default function ForDoctorsPage() {
           <Badge variant="lavender" dot>
             Practitioner Program
           </Badge>
-          <h1 className="text-3xl font-bold text-[#202927]">
+          <h1 className="text-3xl font-bold text-[#202E35]">
             A structured workspace for Ayurvedic practitioners
           </h1>
-          <p className="text-base text-[#737E7A]">
+          <p className="text-base text-[#627580]">
             Apply with your professional qualification and medical council registration details. Administrator verification protects clinical boundaries before clinic workflows are enabled.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
@@ -39,8 +39,8 @@ export default function ForDoctorsPage() {
               <div className="h-10 w-10 rounded-2xl bg-[#E8FAF3] text-[#157350] flex items-center justify-center">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <h2 className="text-base font-semibold text-[#202927]">Credential Verification</h2>
-              <p className="text-sm text-[#737E7A]">
+              <h2 className="text-base font-semibold text-[#202E35]">Credential Verification</h2>
+              <p className="text-sm text-[#627580]">
                 All practitioner registrations start in Pending status and require manual administrator review before clinical access is granted.
               </p>
             </CardContent>
@@ -51,8 +51,8 @@ export default function ForDoctorsPage() {
               <div className="h-10 w-10 rounded-2xl bg-[#E8F8FB] text-[#177483] flex items-center justify-center">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
-              <h2 className="text-base font-semibold text-[#202927]">Isolated Clinic Provisioning</h2>
-              <p className="text-sm text-[#737E7A]">
+              <h2 className="text-base font-semibold text-[#202E35]">Isolated Clinic Provisioning</h2>
+              <p className="text-sm text-[#627580]">
                 Upon approval, your dedicated single-practitioner clinic workspace is initialized cleanly with strict ownership controls.
               </p>
             </CardContent>
@@ -63,8 +63,8 @@ export default function ForDoctorsPage() {
               <div className="h-10 w-10 rounded-2xl bg-[#F3F0FF] text-[#6143BA] flex items-center justify-center">
                 <Stethoscope className="h-5 w-5" />
               </div>
-              <h2 className="text-base font-semibold text-[#202927]">Clinical Workspace Tools</h2>
-              <p className="text-sm text-[#737E7A]">
+              <h2 className="text-base font-semibold text-[#202E35]">Clinical Workspace Tools</h2>
+              <p className="text-sm text-[#627580]">
                 Manage patient profiles, consultations, Vikriti observations, monthly appointment calendars, and follow-up schedules.
               </p>
             </CardContent>

@@ -12,7 +12,7 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
     const fieldId = id || `field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     return (
       <div className="space-y-1.5">
-        <label htmlFor={fieldId} className="block text-[13px] font-medium text-[#202927]">
+        <label htmlFor={fieldId} className="block text-[13px] font-medium text-[#202E35]">
           {label}
           {props.required && (
             <span aria-hidden="true" className="text-[#EF6464] ml-0.5">
@@ -26,10 +26,10 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
             ref={ref}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-help` : undefined}
-            className={`w-full rounded-[12px] border bg-white px-3.5 py-2.5 text-sm text-[#202927] placeholder-[#98A29E] transition-colors focus:outline-none focus:ring-2 ${
+            className={`w-full rounded-[12px] border bg-white/92 px-3.5 py-2.5 text-sm text-[#202E35] placeholder-[#7C8E99] transition-colors focus:outline-none focus:ring-2 ${
               error
                 ? 'border-[#EF6464] focus:ring-[#EF6464]/20'
-                : 'border-[#E5E9E7] focus:border-[#28654D] focus:ring-[#28654D]/15'
+                : 'border-[#202E35]/15 focus:border-[#28654D] focus:ring-[#28654D]/15'
             } ${rightAdornment ? 'pr-14' : ''} ${className}`}
             {...props}
           />
@@ -43,7 +43,7 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           </p>
         )}
         {!error && helperText && (
-          <p id={`${fieldId}-help`} className="text-xs text-[#737E7A]">
+          <p id={`${fieldId}-help`} className="text-xs text-[#627580]">
             {helperText}
           </p>
         )}
@@ -66,7 +66,7 @@ export const TextareaField = React.forwardRef<HTMLTextAreaElement, TextareaField
     const fieldId = id || `field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     return (
       <div className="space-y-1.5">
-        <label htmlFor={fieldId} className="block text-[13px] font-medium text-[#202927]">
+        <label htmlFor={fieldId} className="block text-[13px] font-medium text-[#202E35]">
           {label}
           {props.required && (
             <span aria-hidden="true" className="text-[#EF6464] ml-0.5">
@@ -78,15 +78,15 @@ export const TextareaField = React.forwardRef<HTMLTextAreaElement, TextareaField
           id={fieldId}
           ref={ref}
           aria-invalid={Boolean(error)}
-          className={`w-full rounded-[12px] border bg-white px-3.5 py-2.5 text-sm text-[#202927] placeholder-[#98A29E] transition-colors focus:outline-none focus:ring-2 ${
+          className={`w-full rounded-[12px] border bg-white/92 px-3.5 py-2.5 text-sm text-[#202E35] placeholder-[#7C8E99] transition-colors focus:outline-none focus:ring-2 ${
             error
               ? 'border-[#EF6464] focus:ring-[#EF6464]/20'
-              : 'border-[#E5E9E7] focus:border-[#28654D] focus:ring-[#28654D]/15'
+              : 'border-[#202E35]/15 focus:border-[#28654D] focus:ring-[#28654D]/15'
           } ${className}`}
           {...props}
         />
         {error && <p className="text-xs text-[#B53434]">{error}</p>}
-        {!error && helperText && <p className="text-xs text-[#737E7A]">{helperText}</p>}
+        {!error && helperText && <p className="text-xs text-[#627580]">{helperText}</p>}
       </div>
     );
   }

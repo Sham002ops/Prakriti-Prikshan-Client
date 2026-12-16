@@ -98,18 +98,18 @@ export const CalendarWidget: React.FC<{
               onClick={() =>
                 setViewMonth((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))
               }
-              className="h-8 w-8 rounded-full border border-[#E5E9E7] flex items-center justify-center text-[#737E7A] hover:bg-[#F5F6F8] hover:text-[#202927] transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-full border border-white/75 bg-white/70 flex items-center justify-center text-[#627580] hover:bg-white hover:text-[#202E35] transition-colors cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <h3 className="text-sm font-semibold text-[#202927]">{monthLabel}</h3>
+            <h3 className="text-sm font-semibold text-[#202E35]">{monthLabel}</h3>
             <button
               type="button"
               aria-label="Next month"
               onClick={() =>
                 setViewMonth((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))
               }
-              className="h-8 w-8 rounded-full border border-[#E5E9E7] flex items-center justify-center text-[#737E7A] hover:bg-[#F5F6F8] hover:text-[#202927] transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-full border border-white/75 bg-white/70 flex items-center justify-center text-[#627580] hover:bg-white hover:text-[#202E35] transition-colors cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -119,7 +119,7 @@ export const CalendarWidget: React.FC<{
             {WEEKDAYS.map((wd, idx) => (
               <span
                 key={`${wd}-${idx}`}
-                className="text-[11px] font-medium text-[#98A29E] py-1"
+                className="text-[11px] font-medium text-[#627580] py-1"
               >
                 {wd}
               </span>
@@ -138,16 +138,16 @@ export const CalendarWidget: React.FC<{
                   key={cell.key}
                   type="button"
                   onClick={() => handleSelectDay(cell.key)}
-                  className={`relative mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-full text-xs transition-colors cursor-pointer ${
+                  className={`relative mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-full text-xs transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[#203032] text-white font-semibold'
+                      ? 'dark-charcoal-gradient text-white font-semibold'
                       : isToday
-                      ? 'ring-1.5 ring-[#EABF52] text-[#202927] font-semibold'
+                      ? 'ring-1.5 ring-[#EABF52] bg-white/60 text-[#202E35] font-semibold'
                       : !cell.inMonth
-                      ? 'text-[#98A29E]/55 hover:bg-[#F5F6F8]'
+                      ? 'text-[#627580]/55 hover:bg-white/50'
                       : isSunday
-                      ? 'text-[#EF6464] hover:bg-[#F5F6F8]'
-                      : 'text-[#202927] hover:bg-[#F5F6F8]'
+                      ? 'text-[#D64949] hover:bg-white/60'
+                      : 'text-[#202E35] hover:bg-white/70'
                   }`}
                 >
                   <span>{cell.day}</span>
@@ -168,9 +168,9 @@ export const CalendarWidget: React.FC<{
         </div>
 
         {/* Selected Day Schedule Summary */}
-        <div className="border-t border-[#E5E9E7] pt-4 space-y-3">
+        <div className="border-t border-[#202E35]/10 pt-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-[#202927]">
+            <p className="text-xs font-semibold text-[#202E35]">
               {selectedKey === todayKey
                 ? "Today's Schedule"
                 : new Date(`${selectedKey}T12:00:00`).toLocaleDateString(undefined, {
@@ -191,16 +191,16 @@ export const CalendarWidget: React.FC<{
                 <Link
                   key={appt.id}
                   to={`/doctor/patients/${appt.patientProfileId}`}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#F5F6F8] hover:bg-[#F0F3F2] px-3 py-2 text-xs transition-colors"
+                  className="flex items-center justify-between gap-2 rounded-2xl bg-white/80 hover:bg-white px-3 py-2 text-xs transition-colors border border-white/80"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-[#202927] truncate">
+                    <p className="font-medium text-[#202E35] truncate">
                       {appt.patientProfile?.fullName || 'Patient'}
                     </p>
-                    <p className="text-[11px] text-[#737E7A] truncate">{appt.reason}</p>
+                    <p className="text-[11px] text-[#627580] truncate">{appt.reason}</p>
                   </div>
                   <div className="text-right shrink-0 space-y-0.5">
-                    <p className="font-medium text-[#202927] tabular-nums">
+                    <p className="font-medium text-[#202E35] tabular-nums">
                       {new Date(appt.scheduledAt).toLocaleTimeString(undefined, {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -222,7 +222,7 @@ export const CalendarWidget: React.FC<{
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[#737E7A]">No appointments on this date.</p>
+            <p className="text-xs text-[#627580]">No appointments on this date.</p>
           )}
         </div>
       </CardContent>

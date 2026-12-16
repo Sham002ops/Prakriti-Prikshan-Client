@@ -309,7 +309,7 @@ export function PrakritiPrototypeQuiz({
               <Badge variant="lavender" dot>
                 {currentQ.section}
               </Badge>
-              <span className="text-xs font-medium text-[#737E7A] tabular-nums">
+              <span className="text-xs font-medium text-[#627580] tabular-nums">
                 {finished
                   ? `${answeredCount} of ${totalQuestions} answered`
                   : `${index} of ${totalQuestions} answered`}
@@ -318,17 +318,17 @@ export function PrakritiPrototypeQuiz({
 
             <div className="w-full bg-[#F0F3F2] rounded-full h-2 overflow-hidden">
               <div
-                className="bg-[#203032] h-2 transition-all duration-200 rounded-full"
+                className="dark-charcoal-gradient h-2 transition-all duration-200 rounded-full"
                 style={{ width: `${finished ? 100 : progress}%` }}
               />
             </div>
 
-            <p className="text-xs text-[#737E7A]">Parameter: {currentQ.parameter}</p>
+            <p className="text-xs text-[#627580]">Parameter: {currentQ.parameter}</p>
           </div>
 
           {!finished ? (
             <div className="space-y-5">
-              <h2 className="text-lg sm:text-xl font-semibold text-[#202927] leading-snug">
+              <h2 className="text-lg sm:text-xl font-semibold text-[#202E35] leading-snug">
                 {currentQ.question}
               </h2>
 
@@ -343,13 +343,13 @@ export function PrakritiPrototypeQuiz({
                       onClick={() => selectAnswer(opt.dosha)}
                       className={`w-full rounded-2xl border px-4 py-3.5 text-left transition-all text-sm flex items-center justify-between gap-3 cursor-pointer ${
                         active
-                          ? 'border-[#203032] bg-[#F0F3F2] text-[#202927] font-medium shadow-xs'
-                          : 'border-[#E5E9E7] bg-white text-[#202927] hover:bg-[#F5F6F8]'
+                          ? 'border-[#203032] bg-[#F0F3F2] text-[#202E35] font-medium shadow-xs'
+                          : 'border-[#202E35]/10 bg-white text-[#202E35] hover:bg-white/60'
                       }`}
                     >
                       <span>
                         <span>{opt.label}</span>
-                        <span className="ml-2 text-xs text-[#737E7A]">({opt.dosha})</span>
+                        <span className="ml-2 text-xs text-[#627580]">({opt.dosha})</span>
                       </span>
                       {active && <CheckCircle2 className="h-4 w-4 text-[#203032] shrink-0" />}
                     </button>
@@ -383,7 +383,7 @@ export function PrakritiPrototypeQuiz({
           ) : (
             <div className="space-y-6 text-center py-2">
               <div className="space-y-2.5">
-                <p className="text-xs uppercase tracking-wider text-[#737E7A] font-medium">
+                <p className="text-xs uppercase tracking-wider text-[#627580] font-medium">
                   Prototype Assessment Result
                 </p>
                 <div
@@ -396,25 +396,25 @@ export function PrakritiPrototypeQuiz({
               <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
                 <div className="rounded-2xl border border-[#BBE9F0] bg-[#E8F8FB] p-4">
                   <p className="text-xs font-medium text-[#177483]">Vata</p>
-                  <p className="mt-1 text-2xl font-semibold text-[#202927] tabular-nums">
+                  <p className="mt-1 text-2xl font-semibold text-[#202E35] tabular-nums">
                     {tallies.Vata}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-[#F4DF9F] bg-[#FDF6E2] p-4">
                   <p className="text-xs font-medium text-[#8F650D]">Pitta</p>
-                  <p className="mt-1 text-2xl font-semibold text-[#202927] tabular-nums">
+                  <p className="mt-1 text-2xl font-semibold text-[#202E35] tabular-nums">
                     {tallies.Pitta}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-[#BCECD9] bg-[#E8FAF3] p-4">
                   <p className="text-xs font-medium text-[#157350]">Kapha</p>
-                  <p className="mt-1 text-2xl font-semibold text-[#202927] tabular-nums">
+                  <p className="mt-1 text-2xl font-semibold text-[#202E35] tabular-nums">
                     {tallies.Kapha}
                   </p>
                 </div>
               </div>
 
-              <p className="text-sm text-[#737E7A] max-w-lg mx-auto">
+              <p className="text-sm text-[#627580] max-w-lg mx-auto">
                 This prototype tally indicates your highest raw option count across the 18 prompts. Not saved as a clinical record.
               </p>
 

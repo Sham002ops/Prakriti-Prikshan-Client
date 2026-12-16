@@ -128,7 +128,7 @@ export default function DoctorFollowUpsPage() {
             }
           />
 
-          <div className="inline-flex flex-wrap rounded-full border border-[#E5E9E7] bg-white p-1 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
+          <div className="inline-flex flex-wrap rounded-full border border-[#202E35]/10 bg-white p-1 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
             {(['ALL', 'PENDING', 'OVERDUE', 'COMPLETED', 'CANCELLED'] as const).map((tab) => (
               <button
                 key={tab}
@@ -136,8 +136,8 @@ export default function DoctorFollowUpsPage() {
                 onClick={() => setFilter(tab)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
                   filter === tab
-                    ? 'bg-[#203032] text-white'
-                    : 'text-[#737E7A] hover:text-[#202927]'
+                    ? 'dark-charcoal-gradient text-white'
+                    : 'text-[#627580] hover:text-[#202E35]'
                 }`}
               >
                 {tab === 'ALL'
@@ -163,7 +163,7 @@ export default function DoctorFollowUpsPage() {
               </CardHeader>
               <CardContent>
                 {patients.length === 0 ? (
-                  <div className="text-sm text-[#737E7A] space-y-2">
+                  <div className="text-sm text-[#627580] space-y-2">
                     <p>Add an active patient record before creating a follow-up.</p>
                     <Link to="/doctor/patients/new">
                       <Button size="sm">Add Patient</Button>
@@ -182,7 +182,7 @@ export default function DoctorFollowUpsPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label htmlFor="fu-patient" className="block text-[13px] font-medium text-[#202927]">
+                        <label htmlFor="fu-patient" className="block text-[13px] font-medium text-[#202E35]">
                           Patient <span className="text-[#EF6464]">*</span>
                         </label>
                         <select
@@ -191,7 +191,7 @@ export default function DoctorFollowUpsPage() {
                           onChange={(e) =>
                             setForm((f) => ({ ...f, patientProfileId: e.target.value }))
                           }
-                          className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927]"
+                          className="w-full h-[42px] rounded-[12px] border border-[#202E35]/10 bg-white px-3 text-sm text-[#202E35]"
                         >
                           {patients.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -267,7 +267,7 @@ export default function DoctorFollowUpsPage() {
                     <div
                       key={item.id}
                       className={`p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors ${
-                        item.isOverdue ? 'bg-[#FDF6E2]/35 hover:bg-[#FDF6E2]/60' : 'hover:bg-[#F5F6F8]/60'
+                        item.isOverdue ? 'bg-[#FDF6E2]/35 hover:bg-[#FDF6E2]/60' : 'hover:bg-white/45'
                       }`}
                     >
                       <div className="flex items-start gap-3.5 min-w-0">
@@ -276,7 +276,7 @@ export default function DoctorFollowUpsPage() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <Link
                               to={`/doctor/patients/${item.patientProfileId}`}
-                              className="text-sm font-semibold text-[#202927] hover:text-[#28654D]"
+                              className="text-sm font-semibold text-[#202E35] hover:text-[#28654D]"
                             >
                               {patientName}
                             </Link>
@@ -298,11 +298,11 @@ export default function DoctorFollowUpsPage() {
                                 {item.status}
                               </Badge>
                             )}
-                            <span className="text-xs text-[#737E7A]">
+                            <span className="text-xs text-[#627580]">
                               Due {formatShortDate(item.dueDate)}
                             </span>
                           </div>
-                          <p className="text-sm text-[#737E7A]">{item.instructions}</p>
+                          <p className="text-sm text-[#627580]">{item.instructions}</p>
                         </div>
                       </div>
 

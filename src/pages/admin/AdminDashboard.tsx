@@ -148,7 +148,7 @@ export default function AdminDashboard() {
           />
         </div>
 
-        <div className="rounded-2xl border border-[#E5E9E7] bg-white px-4 py-3 text-xs text-[#737E7A] shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
+        <div className="rounded-2xl border border-[#202E35]/10 bg-white px-4 py-3 text-xs text-[#627580] shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
           <strong>Manual Review Notice:</strong> Approving an application records manual administrator review of submitted credentials and creates the doctor&apos;s initial clinic workspace. It does not perform automated external medical council lookup.
         </div>
 
@@ -170,19 +170,19 @@ export default function AdminDashboard() {
               <CardDescription>Review credentials, approve, reject, or suspend accounts</CardDescription>
             </div>
             <div className="relative w-full md:w-72">
-              <Search className="h-4 w-4 text-[#737E7A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#627580] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 aria-label="Search doctor applications"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, reg no, clinic..."
-                className="w-full rounded-full border border-[#E5E9E7] bg-[#F5F6F8] pl-10 pr-4 py-2 text-sm text-[#202927] placeholder-[#98A29E] focus:bg-white focus:outline-none focus:border-[#28654D]"
+                className="w-full rounded-full border border-[#202E35]/10 bg-white/60 pl-10 pr-4 py-2 text-sm text-[#202E35] placeholder-[#98A29E] focus:bg-white focus:outline-none focus:border-[#28654D]"
               />
             </div>
           </CardHeader>
 
-          <div className="px-6 py-3 border-b border-[#E5E9E7] flex flex-wrap gap-1.5 bg-[#F5F6F8]/60">
+          <div className="px-6 py-3 border-b border-[#202E35]/10 flex flex-wrap gap-1.5 bg-white/45">
             {STATUS_TABS.map((tab) => (
               <button
                 key={tab}
@@ -190,8 +190,8 @@ export default function AdminDashboard() {
                 onClick={() => setStatusFilter(tab)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   statusFilter === tab
-                    ? 'bg-[#203032] text-white'
-                    : 'bg-white border border-[#E5E9E7] text-[#737E7A] hover:text-[#202927]'
+                    ? 'dark-charcoal-gradient text-white'
+                    : 'bg-white border border-[#202E35]/10 text-[#627580] hover:text-[#202E35]'
                 }`}
               >
                 {tab}
@@ -214,22 +214,22 @@ export default function AdminDashboard() {
                 {items.map((doc) => (
                   <div
                     key={doc.id}
-                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#F5F6F8]/50 transition-colors"
+                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-white/60/50 transition-colors"
                   >
                     <div className="flex items-start gap-3.5 min-w-0">
                       <PatientAvatar name={doc.fullName} size="md" />
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <h3 className="text-base font-semibold text-[#202927]">{doc.fullName}</h3>
+                          <h3 className="text-base font-semibold text-[#202E35]">{doc.fullName}</h3>
                           <Badge variant={statusBadgeVariant(doc.verificationStatus)} dot>
                             {doc.verificationStatus}
                           </Badge>
-                          <span className="text-xs text-[#737E7A]">@{doc.user.username}</span>
+                          <span className="text-xs text-[#627580]">@{doc.user.username}</span>
                         </div>
-                        <p className="text-sm text-[#202927]">
+                        <p className="text-sm text-[#202E35]">
                           {doc.qualification} • {doc.specialization}
                         </p>
-                        <p className="text-xs text-[#737E7A]">
+                        <p className="text-xs text-[#627580]">
                           Reg: <strong>{doc.registrationNumber}</strong> ({doc.registrationAuthority}) • Clinic: <strong>{doc.clinicName}</strong> • {doc.email}
                         </p>
                         {doc.rejectionReason && (
@@ -302,7 +302,7 @@ export default function AdminDashboard() {
             role="dialog"
             aria-modal="true"
             aria-label="Verification decision reason"
-            className="fixed inset-0 z-50 bg-[#203032]/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#18312E]/40 backdrop-blur-[1px] flex items-center justify-center p-4"
           >
             <Card className="w-full max-w-md">
               <CardHeader>
@@ -317,7 +317,7 @@ export default function AdminDashboard() {
                 <div>
                   <label
                     htmlFor="decision-reason"
-                    className="block text-[13px] font-medium text-[#202927] mb-1.5"
+                    className="block text-[13px] font-medium text-[#202E35] mb-1.5"
                   >
                     Reason (minimum 5 characters)
                   </label>
@@ -329,7 +329,7 @@ export default function AdminDashboard() {
                       setReasonText(e.target.value);
                       setReasonError('');
                     }}
-                    className="w-full rounded-[12px] border border-[#E5E9E7] p-3 text-sm text-[#202927] focus:outline-none focus:border-[#28654D]"
+                    className="w-full rounded-[12px] border border-[#202E35]/10 p-3 text-sm text-[#202E35] focus:outline-none focus:border-[#28654D]"
                     placeholder="Enter reason..."
                   />
                   {reasonError && <p className="mt-1 text-xs text-[#B53434]">{reasonError}</p>}

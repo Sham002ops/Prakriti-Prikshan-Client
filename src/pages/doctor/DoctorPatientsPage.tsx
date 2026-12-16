@@ -114,14 +114,14 @@ export default function DoctorPatientsPage() {
             <CardContent className="p-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2 max-w-md">
                 <div className="relative flex-1">
-                  <Search className="h-4 w-4 text-[#737E7A] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Search className="h-4 w-4 text-[#627580] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="search"
                     aria-label="Search patients"
                     placeholder="Search name, contact, email, occupation..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    className="w-full h-10 rounded-full border border-[#E5E9E7] bg-[#F5F6F8] pl-10 pr-4 text-sm text-[#202927] placeholder-[#98A29E] focus:bg-white focus:border-[#28654D] focus:outline-none"
+                    className="w-full h-10 rounded-full border border-[#202E35]/10 bg-white/60 pl-10 pr-4 text-sm text-[#202E35] placeholder-[#98A29E] focus:bg-white focus:border-[#28654D] focus:outline-none"
                   />
                 </div>
                 <Button type="submit" variant="secondary">
@@ -129,7 +129,7 @@ export default function DoctorPatientsPage() {
                 </Button>
               </form>
 
-              <div className="inline-flex rounded-full border border-[#E5E9E7] bg-[#F5F6F8] p-1 self-start lg:self-auto">
+              <div className="inline-flex rounded-full border border-[#202E35]/10 bg-white/60 p-1 self-start lg:self-auto">
                 {(['active', 'archived', 'all'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -140,8 +140,8 @@ export default function DoctorPatientsPage() {
                     }}
                     className={`px-3.5 py-1.5 text-xs font-medium rounded-full capitalize transition-colors cursor-pointer ${
                       statusFilter === tab
-                        ? 'bg-[#203032] text-white'
-                        : 'text-[#737E7A] hover:text-[#202927]'
+                        ? 'dark-charcoal-gradient text-white'
+                        : 'text-[#627580] hover:text-[#202E35]'
                     }`}
                   >
                     {tab}
@@ -208,7 +208,7 @@ export default function DoctorPatientsPage() {
           ) : (
             <DataTable>
               <thead>
-                <tr className="border-b border-[#E5E9E7] bg-[#F5F6F8]/80 text-[11px] uppercase tracking-wider font-semibold text-[#737E7A]">
+                <tr className="border-b border-[#202E35]/10 bg-white/60/80 text-[11px] uppercase tracking-wider font-semibold text-[#627580]">
                   <th className="py-3.5 px-5">Patient</th>
                   <th className="py-3.5 px-4">Demographics</th>
                   <th className="py-3.5 px-4">Contact</th>
@@ -222,35 +222,35 @@ export default function DoctorPatientsPage() {
                   const patientStatus =
                     patient.status ?? (patient.archivedAt ? 'ARCHIVED' : 'ACTIVE');
                   return (
-                  <tr key={patient.id} className="hover:bg-[#F5F6F8]/60 transition-colors">
+                  <tr key={patient.id} className="hover:bg-white/45 transition-colors">
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-3">
                         <PatientAvatar name={patient.fullName} size="sm" />
                         <div className="min-w-0">
                           <Link
                             to={`/doctor/patients/${patient.id}`}
-                            className="font-medium text-[#202927] hover:text-[#28654D] block truncate"
+                            className="font-medium text-[#202E35] hover:text-[#28654D] block truncate"
                           >
                             {patient.fullName}
                           </Link>
                           {patient.occupation && (
-                            <p className="text-xs text-[#737E7A] truncate">{patient.occupation}</p>
+                            <p className="text-xs text-[#627580] truncate">{patient.occupation}</p>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-[#737E7A]">
+                    <td className="py-3.5 px-4 text-[#627580]">
                       {[patient.age != null ? `${patient.age} yrs` : null, patient.gender || null]
                         .filter(Boolean)
                         .join(' · ') || '—'}
                     </td>
-                    <td className="py-3.5 px-4 text-[#737E7A]">
+                    <td className="py-3.5 px-4 text-[#627580]">
                       <div>{patient.contactNumber || '—'}</div>
                       {patient.email && (
                         <div className="text-xs text-[#98A29E]">{patient.email}</div>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#737E7A]">
+                    <td className="py-3.5 px-4 text-xs text-[#627580]">
                       {formatShortDate(patient.createdAt)}
                     </td>
                     <td className="py-3.5 px-4">
@@ -310,8 +310,8 @@ export default function DoctorPatientsPage() {
               {pagination.totalPages > 1 && (
                 <tfoot>
                   <tr>
-                    <td colSpan={6} className="px-5 py-3.5 border-t border-[#E5E9E7] bg-[#F5F6F8]/50">
-                      <div className="flex items-center justify-between text-xs text-[#737E7A]">
+                    <td colSpan={6} className="px-5 py-3.5 border-t border-[#202E35]/10 bg-white/60/50">
+                      <div className="flex items-center justify-between text-xs text-[#627580]">
                         <span>
                           Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
                         </span>

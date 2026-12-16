@@ -170,7 +170,7 @@ export default function DoctorConsultationFormPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#E5E9E7] bg-white px-4 py-3 text-xs text-[#737E7A] flex items-start gap-2.5 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
+          <div className="rounded-2xl border border-[#202E35]/10 bg-white px-4 py-3 text-xs text-[#627580] flex items-start gap-2.5 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
             <Lock className="h-4 w-4 text-[#28654D] shrink-0 mt-0.5" aria-hidden="true" />
             <span>
               Practitioner-authored record only. Consultation records are stored privately in your clinic workspace and are never transmitted to AI generation services.
@@ -184,7 +184,7 @@ export default function DoctorConsultationFormPage() {
           ) : patients.length === 0 && !isEdit ? (
             <Card>
               <CardContent className="p-6 space-y-3 text-center">
-                <p className="text-sm font-medium text-[#202927]">
+                <p className="text-sm font-medium text-[#202E35]">
                   Add an active clinic patient before starting a consultation.
                 </p>
                 <Link to="/doctor/patients/new">
@@ -219,7 +219,7 @@ export default function DoctorConsultationFormPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="consult-patient" className="block text-[13px] font-medium text-[#202927]">
+                    <label htmlFor="consult-patient" className="block text-[13px] font-medium text-[#202E35]">
                       Patient <span className="text-[#EF6464]">*</span>
                     </label>
                     <select
@@ -227,7 +227,7 @@ export default function DoctorConsultationFormPage() {
                       disabled={isEdit}
                       value={form.patientProfileId}
                       onChange={(e) => setForm((f) => ({ ...f, patientProfileId: e.target.value }))}
-                      className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927] disabled:bg-[#F5F6F8]"
+                      className="w-full h-[42px] rounded-[12px] border border-[#202E35]/10 bg-white px-3 text-sm text-[#202E35] disabled:bg-white/60"
                     >
                       {patients.map((p) => (
                         <option key={p.id} value={p.id}>

@@ -15,11 +15,13 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-[#28654D] text-white hover:bg-[#1F503D] border border-transparent shadow-xs',
-  dark: 'bg-[#203032] text-white hover:bg-[#2C4140] border border-transparent shadow-xs',
-  secondary: 'bg-[#F0F3F2] text-[#202927] hover:bg-[#E5E9E7] border border-[#E5E9E7]',
-  outline: 'bg-white text-[#202927] hover:bg-[#F5F6F8] border border-[#E5E9E7]',
-  ghost: 'bg-transparent text-[#202927] hover:bg-[#F0F3F2] border border-transparent',
-  danger: 'bg-[#EF6464] text-white hover:bg-[#DC4E4E] border border-transparent',
+  dark: 'dark-charcoal-gradient dark-charcoal-gradient-hover text-white border border-white/15',
+  secondary:
+    'bg-white/85 text-[#202E35] hover:bg-white border border-white/80 shadow-[0_2px_8px_rgba(32,46,53,0.06)]',
+  outline:
+    'bg-white/75 text-[#202E35] hover:bg-white/95 border border-white/80 shadow-[0_2px_6px_rgba(32,46,53,0.04)]',
+  ghost: 'bg-transparent text-[#202E35] hover:bg-white/60 border border-transparent',
+  danger: 'bg-[#EF6464] text-white hover:bg-[#DC4E4E] border border-transparent shadow-xs',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -45,7 +47,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-medium transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium transition-all cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...props}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : leftIcon}

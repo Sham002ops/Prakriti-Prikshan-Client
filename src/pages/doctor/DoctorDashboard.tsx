@@ -407,15 +407,15 @@ export default function DoctorDashboard() {
                         <Link
                           key={p.id}
                           to={`/doctor/patients/${p.id}`}
-                          className="flex items-center justify-between gap-3 rounded-2xl p-2 -mx-2 hover:bg-[#F5F6F8] transition-colors"
+                          className="flex items-center justify-between gap-3 rounded-2xl p-2 -mx-2 hover:bg-white/60 transition-colors"
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <PatientAvatar name={p.fullName} size="sm" />
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-[#202927] truncate">
+                              <p className="text-sm font-medium text-[#202E35] truncate">
                                 {p.fullName}
                               </p>
-                              <p className="text-xs text-[#737E7A] truncate">
+                              <p className="text-xs text-[#627580] truncate">
                                 {[p.age ? `${p.age} yrs` : null, p.gender || null]
                                   .filter(Boolean)
                                   .join(' · ') || 'No demographics'}
@@ -465,17 +465,17 @@ export default function DoctorDashboard() {
                       {dashboard.upcomingAppointmentsList.map((appt) => (
                         <div
                           key={appt.id}
-                          className="flex items-start justify-between gap-3 rounded-2xl bg-[#F5F6F8] px-3.5 py-2.5"
+                          className="flex items-start justify-between gap-3 rounded-2xl bg-white/60 px-3.5 py-2.5"
                         >
                           <div className="min-w-0">
                             <Link
                               to={`/doctor/patients/${appt.patientProfileId}`}
-                              className="text-sm font-medium text-[#202927] hover:text-[#28654D] truncate block"
+                              className="text-sm font-medium text-[#202E35] hover:text-[#28654D] truncate block"
                             >
                               {appt.patientProfile?.fullName || 'Patient'}
                             </Link>
-                            <p className="text-xs text-[#737E7A] truncate">{appt.reason}</p>
-                            <p className="text-[11px] text-[#737E7A] mt-1 tabular-nums">
+                            <p className="text-xs text-[#627580] truncate">{appt.reason}</p>
+                            <p className="text-[11px] text-[#627580] mt-1 tabular-nums">
                               {formatDateTime(appt.scheduledAt)} · {appt.durationMinutes} min
                             </p>
                           </div>
@@ -520,21 +520,21 @@ export default function DoctorDashboard() {
                           className={`block rounded-2xl border px-3.5 py-2.5 transition-colors ${
                             item.isOverdue
                               ? 'border-[#F4DF9F] bg-[#FDF6E2]/55 hover:bg-[#FDF6E2]'
-                              : 'border-[#E5E9E7] bg-[#F5F6F8] hover:bg-[#F0F3F2]'
+                              : 'border-[#202E35]/10 bg-white/60 hover:bg-[#F0F3F2]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-medium text-[#202927] truncate">
+                            <p className="text-sm font-medium text-[#202E35] truncate">
                               {item.patientProfile?.fullName || 'Patient'}
                             </p>
                             <Badge variant={item.isOverdue ? 'warning' : 'lavender'} dot>
                               {item.isOverdue ? 'Overdue' : 'Pending'}
                             </Badge>
                           </div>
-                          <p className="text-xs text-[#737E7A] line-clamp-1 mt-1">
+                          <p className="text-xs text-[#627580] line-clamp-1 mt-1">
                             {item.instructions}
                           </p>
-                          <p className="text-[11px] text-[#737E7A] mt-1">
+                          <p className="text-[11px] text-[#627580] mt-1">
                             Due {formatShortDate(item.dueDate)}
                           </p>
                         </Link>
@@ -580,31 +580,31 @@ export default function DoctorDashboard() {
               {!editing ? (
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <dt className="text-xs text-[#737E7A]">Full Name</dt>
-                    <dd className="font-medium text-[#202927]">{profile.fullName}</dd>
+                    <dt className="text-xs text-[#627580]">Full Name</dt>
+                    <dd className="font-medium text-[#202E35]">{profile.fullName}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#737E7A]">Qualification</dt>
-                    <dd className="font-medium text-[#202927]">{profile.qualification}</dd>
+                    <dt className="text-xs text-[#627580]">Qualification</dt>
+                    <dd className="font-medium text-[#202E35]">{profile.qualification}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#737E7A]">Specialization</dt>
-                    <dd className="font-medium text-[#202927]">{profile.specialization}</dd>
+                    <dt className="text-xs text-[#627580]">Specialization</dt>
+                    <dd className="font-medium text-[#202E35]">{profile.specialization}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#737E7A]">Registration Number</dt>
-                    <dd className="font-medium text-[#202927]">
+                    <dt className="text-xs text-[#627580]">Registration Number</dt>
+                    <dd className="font-medium text-[#202E35]">
                       {profile.registrationNumber} ({profile.registrationAuthority})
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#737E7A]">Clinic Name</dt>
-                    <dd className="font-medium text-[#202927]">{profile.clinicName}</dd>
+                    <dt className="text-xs text-[#627580]">Clinic Name</dt>
+                    <dd className="font-medium text-[#202E35]">{profile.clinicName}</dd>
                   </div>
                   {profile.bio && (
                     <div className="sm:col-span-2">
-                      <dt className="text-xs text-[#737E7A]">Biography</dt>
-                      <dd className="text-[#202927] mt-0.5">{profile.bio}</dd>
+                      <dt className="text-xs text-[#627580]">Biography</dt>
+                      <dd className="text-[#202E35] mt-0.5">{profile.bio}</dd>
                     </div>
                   )}
                 </dl>
@@ -698,21 +698,21 @@ export default function DoctorDashboard() {
               {clinic ? (
                 <>
                   <div>
-                    <p className="text-xs text-[#737E7A]">Clinic Name</p>
-                    <p className="font-medium text-[#202927]">{clinic.name}</p>
+                    <p className="text-xs text-[#627580]">Clinic Name</p>
+                    <p className="font-medium text-[#202E35]">{clinic.name}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#737E7A] mb-1">Workspace Status</p>
+                    <p className="text-xs text-[#627580] mb-1">Workspace Status</p>
                     <Badge variant="success" dot>
                       Active
                     </Badge>
                   </div>
-                  <p className="text-xs text-[#737E7A] pt-1">
+                  <p className="text-xs text-[#627580] pt-1">
                     All patient records, consultations, and schedules remain strictly scoped to your authorized clinic.
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-[#737E7A]">
+                <p className="text-sm text-[#627580]">
                   Your single-practitioner clinic workspace is created automatically upon administrator approval.
                 </p>
               )}

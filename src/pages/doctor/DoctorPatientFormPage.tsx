@@ -182,14 +182,14 @@ export default function DoctorPatientFormPage() {
                       onChange={(e) => setForm((f) => ({ ...f, dateOfBirth: e.target.value }))}
                     />
                     <div className="space-y-1.5">
-                      <label htmlFor="patient-gender" className="block text-[13px] font-medium text-[#202927]">
+                      <label htmlFor="patient-gender" className="block text-[13px] font-medium text-[#202E35]">
                         Gender (Optional)
                       </label>
                       <select
                         id="patient-gender"
                         value={form.gender}
                         onChange={(e) => setForm((f) => ({ ...f, gender: e.target.value }))}
-                        className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927] focus:border-[#28654D] focus:outline-none"
+                        className="w-full h-[42px] rounded-[12px] border border-[#202E35]/10 bg-white px-3 text-sm text-[#202E35] focus:border-[#28654D] focus:outline-none"
                       >
                         <option value="">Not specified</option>
                         <option value="Female">Female</option>

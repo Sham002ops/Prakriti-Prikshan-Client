@@ -87,19 +87,19 @@ export default function SignupPage() {
     <PublicLayout>
       <div className="max-w-md mx-auto px-4 py-10 sm:py-14">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-[#202927]">Create a Patient Account</h1>
-          <p className="mt-1 text-sm text-[#737E7A]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#202E35]">Create a Patient Account</h1>
+          <p className="mt-1 text-sm text-[#627580]">
             Complete Prakriti assessments and explore Ayurvedic guidance
           </p>
         </div>
 
-        <div className="grid grid-cols-2 rounded-full border border-[#E5E9E7] bg-white p-1 mb-5 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
-          <div className="rounded-full bg-[#203032] py-2 text-center text-xs font-semibold text-white">
+        <div className="grid grid-cols-2 rounded-full border border-[#202E35]/10 bg-white p-1 mb-5 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
+          <div className="rounded-full dark-charcoal-gradient py-2 text-center text-xs font-semibold text-white">
             Patient Registration
           </div>
           <Link
             to="/doctor/register"
-            className="rounded-full py-2 text-center text-xs font-medium text-[#737E7A] hover:text-[#202927]"
+            className="rounded-full py-2 text-center text-xs font-medium text-[#627580] hover:text-[#202E35]"
           >
             Doctor Registration
           </Link>
@@ -189,7 +189,7 @@ export default function SignupPage() {
               </div>
             </form>
 
-            <p className="mt-6 pt-5 border-t border-[#E5E9E7] text-center text-sm text-[#737E7A]">
+            <p className="mt-6 pt-5 border-t border-[#202E35]/10 text-center text-sm text-[#627580]">
               Already have an account?{' '}
               <Link to="/login" className="font-medium text-[#28654D] hover:underline">
                 Sign in

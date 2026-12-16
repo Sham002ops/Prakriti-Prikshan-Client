@@ -235,7 +235,7 @@ export default function DoctorPatientDetailPage() {
                     <PatientAvatar name={patient.fullName} size="lg" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="text-xl font-semibold text-[#202927]">{patient.fullName}</h2>
+                        <h2 className="text-xl font-semibold text-[#202E35]">{patient.fullName}</h2>
                         <Badge variant={patient.status === 'ACTIVE' ? 'success' : 'neutral'} dot>
                           {patient.status}
                         </Badge>
@@ -245,7 +245,7 @@ export default function DoctorPatientDetailPage() {
                           </Badge>
                         )}
                       </div>
-                      <p className="text-xs text-[#737E7A] mt-1">
+                      <p className="text-xs text-[#627580] mt-1">
                         {[
                           patient.age != null ? `${patient.age} yrs` : null,
                           patient.gender || null,
@@ -258,22 +258,22 @@ export default function DoctorPatientDetailPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex gap-4 sm:text-right text-xs text-[#737E7A] shrink-0">
-                    <div className="rounded-2xl bg-[#F5F6F8] px-3.5 py-2 text-center">
-                      <p className="text-[11px] text-[#737E7A]">Consultations</p>
-                      <p className="text-base font-semibold text-[#202927] tabular-nums">
+                  <div className="flex gap-4 sm:text-right text-xs text-[#627580] shrink-0">
+                    <div className="rounded-2xl bg-white/60 px-3.5 py-2 text-center">
+                      <p className="text-[11px] text-[#627580]">Consultations</p>
+                      <p className="text-base font-semibold text-[#202E35] tabular-nums">
                         {patient.consultations.length}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#F5F6F8] px-3.5 py-2 text-center">
-                      <p className="text-[11px] text-[#737E7A]">Follow-ups</p>
-                      <p className="text-base font-semibold text-[#202927] tabular-nums">
+                    <div className="rounded-2xl bg-white/60 px-3.5 py-2 text-center">
+                      <p className="text-[11px] text-[#627580]">Follow-ups</p>
+                      <p className="text-base font-semibold text-[#202E35] tabular-nums">
                         {patient.followUps.length}
                       </p>
                     </div>
-                    <div className="rounded-2xl bg-[#F5F6F8] px-3.5 py-2 text-center">
-                      <p className="text-[11px] text-[#737E7A]">Registered</p>
-                      <p className="text-xs font-semibold text-[#202927] mt-1">
+                    <div className="rounded-2xl bg-white/60 px-3.5 py-2 text-center">
+                      <p className="text-[11px] text-[#627580]">Registered</p>
+                      <p className="text-xs font-semibold text-[#202E35] mt-1">
                         {formatShortDate(patient.createdAt)}
                       </p>
                     </div>
@@ -285,7 +285,7 @@ export default function DoctorPatientDetailPage() {
               <div className="overflow-x-auto pb-1">
                 <nav
                   aria-label="Patient profile sections"
-                  className="inline-flex gap-1 rounded-full bg-white border border-[#E5E9E7] p-1 min-w-max shadow-[0_2px_8px_rgba(32,48,50,0.03)]"
+                  className="inline-flex gap-1 rounded-full bg-white border border-[#202E35]/10 p-1 min-w-max shadow-[0_2px_8px_rgba(32,48,50,0.03)]"
                 >
                   {TABS.map((tab) => {
                     const active = activeTab === tab.id;
@@ -301,8 +301,8 @@ export default function DoctorPatientDetailPage() {
                         }}
                         className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'bg-[#203032] text-white'
-                            : 'text-[#737E7A] hover:text-[#202927] hover:bg-[#F5F6F8]'
+                            ? 'dark-charcoal-gradient text-white'
+                            : 'text-[#627580] hover:text-[#202E35] hover:bg-white/60'
                         }`}
                       >
                         {tab.label}
@@ -322,38 +322,38 @@ export default function DoctorPatientDetailPage() {
                     <CardContent className="space-y-4">
                       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div>
-                          <dt className="text-xs text-[#737E7A]">Full Name</dt>
-                          <dd className="font-medium text-[#202927]">{patient.fullName}</dd>
+                          <dt className="text-xs text-[#627580]">Full Name</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.fullName}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#737E7A]">Age / DOB</dt>
-                          <dd className="font-medium text-[#202927]">
+                          <dt className="text-xs text-[#627580]">Age / DOB</dt>
+                          <dd className="font-medium text-[#202E35]">
                             {patient.age != null ? `${patient.age} years` : '—'}
                             {patient.dateOfBirth ? ` (${formatShortDate(patient.dateOfBirth)})` : ''}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#737E7A]">Gender</dt>
-                          <dd className="font-medium text-[#202927]">{patient.gender || '—'}</dd>
+                          <dt className="text-xs text-[#627580]">Gender</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.gender || '—'}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#737E7A]">Contact Number</dt>
-                          <dd className="font-medium text-[#202927]">
+                          <dt className="text-xs text-[#627580]">Contact Number</dt>
+                          <dd className="font-medium text-[#202E35]">
                             {patient.contactNumber || '—'}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#737E7A]">Email</dt>
-                          <dd className="font-medium text-[#202927]">{patient.email || '—'}</dd>
+                          <dt className="text-xs text-[#627580]">Email</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.email || '—'}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#737E7A]">Occupation</dt>
-                          <dd className="font-medium text-[#202927]">{patient.occupation || '—'}</dd>
+                          <dt className="text-xs text-[#627580]">Occupation</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.occupation || '—'}</dd>
                         </div>
                       </dl>
                       <div>
-                        <p className="text-xs text-[#737E7A] mb-1.5">General Practitioner Notes</p>
-                        <div className="rounded-2xl border border-[#E5E9E7] bg-[#F5F6F8] p-4 text-sm text-[#202927] whitespace-pre-wrap">
+                        <p className="text-xs text-[#627580] mb-1.5">General Practitioner Notes</p>
+                        <div className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-4 text-sm text-[#202E35] whitespace-pre-wrap">
                           {patient.generalNotes || 'No general notes recorded yet.'}
                         </div>
                       </div>
@@ -385,11 +385,11 @@ export default function DoctorPatientDetailPage() {
 
                       {patient.linkedUser ? (
                         <div className="space-y-3">
-                          <div className="rounded-2xl border border-[#E5E9E7] bg-[#F5F6F8] p-3.5 text-xs space-y-1">
-                            <p className="font-semibold text-[#202927]">
+                          <div className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-3.5 text-xs space-y-1">
+                            <p className="font-semibold text-[#202E35]">
                               Linked to: {patient.linkedUser.username}
                             </p>
-                            <p className="text-[#737E7A]">{patient.linkedUser.email}</p>
+                            <p className="text-[#627580]">{patient.linkedUser.email}</p>
                           </div>
                           {!user?.isDemo && (
                             <Button
@@ -405,7 +405,7 @@ export default function DoctorPatientDetailPage() {
                           )}
                         </div>
                       ) : user?.isDemo ? (
-                        <div className="rounded-2xl border border-[#E5E9E7] bg-[#F5F6F8] p-3.5 text-xs text-[#737E7A]">
+                        <div className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-3.5 text-xs text-[#627580]">
                           Patient account linking is disabled in Demo Mode so real user accounts remain isolated.
                         </div>
                       ) : (
@@ -422,12 +422,12 @@ export default function DoctorPatientDetailPage() {
                             onChange={(e) => setLinkNotes(e.target.value)}
                             placeholder="In-clinic consent recorded"
                           />
-                          <label className="flex items-start gap-2 text-xs text-[#737E7A] cursor-pointer">
+                          <label className="flex items-start gap-2 text-xs text-[#627580] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={consentConfirmed}
                               onChange={(e) => setConsentConfirmed(e.target.checked)}
-                              className="mt-0.5 rounded border-[#E5E9E7] text-[#28654D]"
+                              className="mt-0.5 rounded border-[#202E35]/10 text-[#28654D]"
                             />
                             <span>
                               I confirm explicit patient consent was obtained to link this user account.
@@ -516,15 +516,15 @@ export default function DoctorPatientDetailPage() {
                           {vikritiNotes.map((n) => (
                             <div
                               key={n.id}
-                              className="rounded-2xl border border-[#E5E9E7] bg-[#F5F6F8] p-4 space-y-1.5"
+                              className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-4 space-y-1.5"
                             >
-                              <div className="flex items-center justify-between text-xs text-[#737E7A]">
-                                <span className="font-medium text-[#202927]">
+                              <div className="flex items-center justify-between text-xs text-[#627580]">
+                                <span className="font-medium text-[#202E35]">
                                   {n.authorDoctor?.fullName || 'Practitioner'}
                                 </span>
                                 <span>{formatDateTime(n.createdAt)}</span>
                               </div>
-                              <p className="text-sm text-[#202927] whitespace-pre-wrap">{n.content}</p>
+                              <p className="text-sm text-[#202E35] whitespace-pre-wrap">{n.content}</p>
                             </div>
                           ))}
                         </div>
@@ -563,7 +563,7 @@ export default function DoctorPatientDetailPage() {
                               <div className="flex items-center gap-2">
                                 <Link
                                   to={`/doctor/consultations/${c.id}`}
-                                  className="text-sm font-medium text-[#202927] hover:text-[#28654D]"
+                                  className="text-sm font-medium text-[#202E35] hover:text-[#28654D]"
                                 >
                                   {formatShortDate(c.consultationDate)}
                                 </Link>
@@ -574,7 +574,7 @@ export default function DoctorPatientDetailPage() {
                                   {c.status}
                                 </Badge>
                               </div>
-                              <p className="text-sm text-[#737E7A]">{c.chiefComplaints}</p>
+                              <p className="text-sm text-[#627580]">{c.chiefComplaints}</p>
                             </div>
                             <Link to={`/doctor/consultations/${c.id}`}>
                               <Button size="sm" variant="outline">
@@ -622,7 +622,7 @@ export default function DoctorPatientDetailPage() {
                         <div className="space-y-1.5">
                           <label
                             htmlFor="note-type-select"
-                            className="block text-[13px] font-medium text-[#202927]"
+                            className="block text-[13px] font-medium text-[#202E35]"
                           >
                             Note Category
                           </label>
@@ -630,7 +630,7 @@ export default function DoctorPatientDetailPage() {
                             id="note-type-select"
                             value={noteType}
                             onChange={(e) => setNoteType(e.target.value as ClinicalNoteType)}
-                            className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927]"
+                            className="w-full h-[42px] rounded-[12px] border border-[#202E35]/10 bg-white px-3 text-sm text-[#202E35]"
                           >
                             <option value="GENERAL">General</option>
                             <option value="EXAMINATION">Examination</option>
@@ -660,16 +660,16 @@ export default function DoctorPatientDetailPage() {
                       {patient.clinicalNotes.length > 0 ? (
                         <div className="space-y-3">
                           {patient.clinicalNotes.map((n) => (
-                            <div key={n.id} className="rounded-2xl border border-[#E5E9E7] p-4 space-y-1.5">
+                            <div key={n.id} className="rounded-2xl border border-[#202E35]/10 p-4 space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
                                 <Badge variant={n.noteType === 'VIKRITI' ? 'info' : 'lavender'} dot>
                                   {n.noteType}
                                 </Badge>
-                                <span className="text-xs text-[#737E7A]">
+                                <span className="text-xs text-[#627580]">
                                   {n.authorDoctor?.fullName || 'Practitioner'} · {formatDateTime(n.createdAt)}
                                 </span>
                               </div>
-                              <p className="text-sm text-[#202927] whitespace-pre-wrap">{n.content}</p>
+                              <p className="text-sm text-[#202E35] whitespace-pre-wrap">{n.content}</p>
                             </div>
                           ))}
                         </div>
@@ -702,8 +702,8 @@ export default function DoctorPatientDetailPage() {
                             className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                           >
                             <div>
-                              <p className="text-sm font-medium text-[#202927]">{a.reason}</p>
-                              <p className="text-xs text-[#737E7A]">
+                              <p className="text-sm font-medium text-[#202E35]">{a.reason}</p>
+                              <p className="text-xs text-[#627580]">
                                 {formatDateTime(a.scheduledAt)} · {a.durationMinutes} min
                               </p>
                             </div>
@@ -755,8 +755,8 @@ export default function DoctorPatientDetailPage() {
                             className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                           >
                             <div>
-                              <p className="text-sm font-medium text-[#202927]">{f.instructions}</p>
-                              <p className="text-xs text-[#737E7A]">Due {formatShortDate(f.dueDate)}</p>
+                              <p className="text-sm font-medium text-[#202E35]">{f.instructions}</p>
+                              <p className="text-xs text-[#627580]">Due {formatShortDate(f.dueDate)}</p>
                             </div>
                             <Badge
                               variant={
@@ -826,12 +826,12 @@ export default function DoctorPatientDetailPage() {
                               className="absolute left-0 top-1.5 h-3 w-3 rounded-full bg-[#24C78E] ring-4 ring-white"
                             />
                             <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span className="text-sm font-medium text-[#202927]">{event.title}</span>
-                              <span className="text-xs text-[#737E7A]">
+                              <span className="text-sm font-medium text-[#202E35]">{event.title}</span>
+                              <span className="text-xs text-[#627580]">
                                 {formatDateTime(event.timestamp)}
                               </span>
                             </div>
-                            <p className="text-xs text-[#737E7A] mt-0.5">{event.detail}</p>
+                            <p className="text-xs text-[#627580] mt-0.5">{event.detail}</p>
                           </li>
                         ))}
                       </ol>

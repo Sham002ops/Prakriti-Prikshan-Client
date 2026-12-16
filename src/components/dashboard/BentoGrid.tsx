@@ -14,13 +14,13 @@ export const PageHeader: React.FC<{
   meta?: React.ReactNode;
   actions?: React.ReactNode;
 }> = ({ title, subtitle, meta, actions }) => (
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <div className="space-y-1">
-      {meta && <div className="text-xs font-medium text-[#737E7A]">{meta}</div>}
-      <h2 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-[#202927] leading-tight">
+  <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-1 min-w-0">
+      {meta && <div className="text-xs font-medium text-[#627580]">{meta}</div>}
+      <h2 className="text-2xl sm:text-[30px] font-semibold tracking-tight text-[#202E35] leading-tight">
         {title}
       </h2>
-      {subtitle && <p className="text-sm text-[#737E7A] max-w-2xl">{subtitle}</p>}
+      {subtitle && <p className="text-sm text-[#627580] max-w-2xl">{subtitle}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2.5 shrink-0">{actions}</div>}
   </div>
@@ -29,11 +29,11 @@ export const PageHeader: React.FC<{
 export type StatAccent = 'emerald' | 'cyan' | 'lavender' | 'amber' | 'coral';
 
 const ICON_ACCENTS: Record<StatAccent, string> = {
-  emerald: 'bg-[#24C78E]/15 text-[#24C78E]',
-  cyan: 'bg-[#35C4D8]/15 text-[#35C4D8]',
-  lavender: 'bg-[#A78BFA]/15 text-[#A78BFA]',
-  amber: 'bg-[#EABF52]/15 text-[#EABF52]',
-  coral: 'bg-[#EF6464]/15 text-[#EF6464]',
+  emerald: 'bg-[#65C69A]/18 text-[#9ADBB9] border border-[#65C69A]/25',
+  cyan: 'bg-[#35C4D8]/18 text-[#7BE1EF] border border-[#35C4D8]/25',
+  lavender: 'bg-[#A78BFA]/18 text-[#C8B7FC] border border-[#A78BFA]/25',
+  amber: 'bg-[#EABF52]/18 text-[#F5D985] border border-[#EABF52]/25',
+  coral: 'bg-[#EF6464]/18 text-[#F79A9A] border border-[#EF6464]/25',
 };
 
 export const StatCard: React.FC<{
@@ -45,18 +45,18 @@ export const StatCard: React.FC<{
   to?: string;
 }> = ({ label, value, supporting, icon, accent = 'emerald', to }) => {
   const inner = (
-    <div className="bg-[#203032] hover:bg-[#2C4140] text-white rounded-[22px] p-5 shadow-[0_10px_26px_rgba(32,48,50,0.12)] transition-all duration-200 h-full flex items-center gap-4">
+    <div className="dark-charcoal-gradient dark-charcoal-gradient-hover text-white rounded-[22px] p-5 border border-white/10 transition-all duration-200 h-full flex items-center gap-4">
       <div
         className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 ${ICON_ACCENTS[accent]}`}
       >
         {icon}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-[#B8C4C2] truncate">{label}</p>
+        <p className="text-xs font-medium text-[#C5D3D5] truncate">{label}</p>
         <p className="mt-1 text-[30px] leading-none font-semibold tracking-tight tabular-nums text-white">
           {value}
         </p>
-        {supporting && <p className="mt-1.5 text-[11px] text-[#98A29E] truncate">{supporting}</p>}
+        {supporting && <p className="mt-1.5 text-[11px] text-[#9EB0B4] truncate">{supporting}</p>}
       </div>
     </div>
   );
@@ -88,16 +88,16 @@ export const QuickAction: React.FC<{
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3 rounded-2xl border border-[#E5E9E7] bg-white px-4 py-3 shadow-[0_2px_10px_rgba(32,48,50,0.03)] hover:border-[#203032]/30 hover:bg-[#F5F6F8]/60 transition-all"
+      className="group glass-surface flex items-center gap-3 px-4 py-3 hover:bg-white/85 transition-all"
     >
       <div className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${badgeClasses[accent]}`}>
         {icon}
       </div>
       <div className="min-w-0">
-        <span className="block text-sm font-medium text-[#202927] group-hover:text-[#28654D] truncate">
+        <span className="block text-sm font-medium text-[#202E35] group-hover:text-[#28654D] truncate">
           {label}
         </span>
-        {description && <span className="block text-[11px] text-[#737E7A] truncate">{description}</span>}
+        {description && <span className="block text-[11px] text-[#627580] truncate">{description}</span>}
       </div>
     </Link>
   );
