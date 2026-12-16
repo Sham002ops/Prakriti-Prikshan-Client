@@ -235,6 +235,25 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </header>
 
+        {user?.isDemo && (
+          <div
+            role="status"
+            className="bg-[#E6EFE8] border-b border-[#C9DDD0] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#20332B]"
+          >
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2 w-2 rounded-full bg-[#28654D]" aria-hidden="true" />
+              <span className="font-medium">Demo Mode — You are exploring fictional data.</span>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg border border-[#C9DDD0] bg-white px-2.5 py-1 text-xs font-medium text-[#28654D] hover:bg-[#F7F9F6] transition-colors cursor-pointer"
+            >
+              Exit Demo
+            </button>
+          </div>
+        )}
+
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">{children}</main>
       </div>
     </div>

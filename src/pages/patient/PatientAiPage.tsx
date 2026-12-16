@@ -28,7 +28,7 @@ interface ConversationMessagesResponse {
 const STREAM_IDLE_TIMEOUT_MS = 25_000;
 
 export default function PatientAiPage() {
-  const { isAuthenticated, token } = useAuth();
+  const { isAuthenticated, token, user } = useAuth();
   const wsRef = useRef<WebSocket | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const messageRef = useRef<HTMLInputElement>(null);
@@ -45,6 +45,11 @@ export default function PatientAiPage() {
   const [connecting, setConnecting] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [reconnectTick, setReconnectTick] = useState(0);
+  const [demoAiRemaining, setDemoAiRemaining] = useState<number | null>(() =>
+    user?.isDemo && typeof user.demoAiLimit === 'number'
+      ? Math.max(0, user.demoAiLimit - (user.demoAiUsed ?? 0))
+      : null
+  );
 
   const append = useCallback((m: Omit<ChatMessage, 'id'>) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -166,7 +171,9 @@ export default function PatientAiPage() {
               part?: string;
               answer?: string;
               error?: string;
+              code?: string;
               conversationId?: string;
+              demoAiRemaining?: number;
             };
 
             if (data.conversationId) {
@@ -186,8 +193,14 @@ export default function PatientAiPage() {
             } else if (data.type === 'prakriti-answer-complete') {
               setTyping(false);
               setLoading(false);
+              if (typeof data.demoAiRemaining === 'number') {
+                setDemoAiRemaining(data.demoAiRemaining);
+              }
               if (timeoutRef.current) clearTimeout(timeoutRef.current);
             } else if (data.type === 'error') {
+              if (data.code === 'DEMO_AI_LIMIT_REACHED') {
+                setDemoAiRemaining(0);
+              }
               append({ sender: 'system', text: `Error: ${data.error || 'Unknown error'}` });
               setTyping(false);
               setLoading(false);
@@ -272,12 +285,19 @@ export default function PatientAiPage() {
   return (
     <PatientLayout title="Ayurvedic AI Assistant" breadcrumb="Patient Portal / AI Assistant">
       <Card className="flex flex-col h-[calc(100vh-11rem)] min-h-[480px]">
-        <div className="px-5 py-3.5 border-b border-[#DCE5DE] flex items-center justify-between gap-3 bg-white rounded-t-xl">
-          <div className="flex items-center gap-2.5">
+        <div className="px-5 py-3.5 border-b border-[#DCE5DE] flex flex-wrap items-center justify-between gap-3 bg-white rounded-t-xl">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-sm font-semibold text-[#20332B]">Educational Ayurveda Chat</h2>
             <Badge variant={connected ? 'success' : connecting ? 'warning' : 'neutral'}>
               {connected ? 'Connected' : connecting ? 'Connecting...' : 'Disconnected'}
             </Badge>
+            {demoAiRemaining !== null && (
+              <Badge variant={demoAiRemaining > 0 ? 'sage' : 'warning'}>
+                {demoAiRemaining > 0
+                  ? `${demoAiRemaining} demo messages left`
+                  : 'Demo AI limit reached'}
+              </Badge>
+            )}
           </div>
           <Button
             variant="outline"

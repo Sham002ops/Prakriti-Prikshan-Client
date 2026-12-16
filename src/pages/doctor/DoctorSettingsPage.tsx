@@ -11,7 +11,7 @@ import { DoctorLayout } from '../../layouts/DoctorLayout';
 import { DoctorClinicSummary, DoctorProfileSummary } from '../../types/clinical';
 
 export default function DoctorSettingsPage() {
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const [profile, setProfile] = useState<DoctorProfileSummary | null>(null);
   const [clinic, setClinic] = useState<DoctorClinicSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -104,7 +104,12 @@ export default function DoctorSettingsPage() {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
-                {profile.verificationStatus === 'VERIFIED' && (
+                {user?.isDemo && (
+                  <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F9F6] p-3 text-xs text-[#4A5C52]">
+                    Credential and clinic registration settings are read-only in Demo Mode.
+                  </div>
+                )}
+                {profile.verificationStatus === 'VERIFIED' && !user?.isDemo && (
                   <div className="rounded-lg border border-[#F6D7A7] bg-[#FEF5E7] p-3 text-xs text-[#9A5B13] flex items-start gap-2">
                     <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>

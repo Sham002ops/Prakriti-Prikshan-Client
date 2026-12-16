@@ -21,6 +21,7 @@ import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
 import { InputField, TextareaField } from '../../components/ui/Input';
 import { EmptyState, ErrorState, PageLoader } from '../../components/ui/States';
+import { useAuth } from '../../context/AuthContext';
 import { DoctorLayout } from '../../layouts/DoctorLayout';
 import {
   ClinicalNoteType,
@@ -54,6 +55,7 @@ const TABS: Array<{ id: ProfileTab; label: string }> = [
 
 export default function DoctorPatientDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [data, setData] = useState<PatientDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -370,16 +372,22 @@ export default function DoctorPatientDetailPage() {
                             </p>
                             <p className="text-[#64756B]">{patient.linkedUser.email}</p>
                           </div>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            fullWidth
-                            loading={consentSaving}
-                            leftIcon={<Unlink className="h-3.5 w-3.5" />}
-                            onClick={handleRevokeConsentLink}
-                          >
-                            Revoke Account Link
-                          </Button>
+                          {!user?.isDemo && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              fullWidth
+                              loading={consentSaving}
+                              leftIcon={<Unlink className="h-3.5 w-3.5" />}
+                              onClick={handleRevokeConsentLink}
+                            >
+                              Revoke Account Link
+                            </Button>
+                          )}
+                        </div>
+                      ) : user?.isDemo ? (
+                        <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F9F6] p-3 text-xs text-[#4A5C52]">
+                          Patient account linking is disabled in Demo Mode so real user accounts remain isolated.
                         </div>
                       ) : (
                         <form onSubmit={handleGrantConsentLink} className="space-y-3">
