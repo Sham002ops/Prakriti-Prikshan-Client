@@ -46,7 +46,8 @@ export interface PatientSummary {
   email?: string | null;
   occupation?: string | null;
   generalNotes?: string | null;
-  status: RelationshipStatus;
+  status?: RelationshipStatus;
+  archivedAt?: string | null;
   linkedUserId?: string | null;
   linkedUser?: { id: string; username: string; email: string } | null;
   relationshipCreatedAt?: string;

@@ -1,15 +1,16 @@
-import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, LogOut, Menu, User as UserIcon, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { CalendarDays, ChevronLeft, ChevronRight, LogOut, Menu, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { getRoleDisplayLabel, useAuth } from '../context/AuthContext';
+import { DemoModeBanner } from '../components/demo/DemoModeBanner';
 import { Badge } from '../components/ui/Badge';
+import { PatientAvatar } from '../components/ui/PatientAvatar';
 
 export interface SidebarNavItem {
   label: string;
   to?: string;
   icon: React.ReactNode;
-  disabled?: boolean;
-  badgeText?: string;
+  section?: string;
 }
 
 interface AppShellProps {
@@ -18,6 +19,7 @@ interface AppShellProps {
   breadcrumb?: string;
   navItems: SidebarNavItem[];
   headerBadge?: React.ReactNode;
+  topAction?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -27,6 +29,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   breadcrumb,
   navItems,
   headerBadge,
+  topAction,
   children,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
@@ -35,35 +38,31 @@ export const AppShell: React.FC<AppShellProps> = ({
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const todayFormatted = useMemo(
+    () =>
+      new Date().toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+    []
+  );
+
   const handleLogout = () => {
     logout();
     navigate('/login', { replace: true });
   };
 
-  const renderNavLinks = (isCollapsed: boolean, onNavigate?: () => void) => (
-    <nav aria-label={`${portalLabel} navigation`} className="flex-1 space-y-1 px-2.5 py-3 overflow-y-auto">
-      {navItems.map((item) => {
-        if (item.disabled || !item.to) {
-          return (
-            <div
-              key={item.label}
-              aria-disabled="true"
-              title={isCollapsed ? `${item.label} (${item.badgeText || 'Upcoming'})` : undefined}
-              className="flex items-center justify-between rounded-[10px] px-3 py-2 text-sm text-[#8A9A91] cursor-not-allowed select-none"
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <span className="shrink-0 opacity-70">{item.icon}</span>
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
-              </span>
-              {!isCollapsed && item.badgeText && (
-                <span className="ml-2 shrink-0 rounded-full bg-[#F1F5F2] px-2 py-0.5 text-[10px] font-medium text-[#64756B]">
-                  {item.badgeText}
-                </span>
-              )}
-            </div>
-          );
-        }
+  const displayName = user?.fullName || user?.username || 'Account';
 
+  const renderNavLinks = (isCollapsed: boolean, onNavigate?: () => void) => (
+    <nav
+      aria-label={`${portalLabel} navigation`}
+      className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto"
+    >
+      {navItems.map((item) => {
+        if (!item.to) return null;
         return (
           <NavLink
             key={item.label}
@@ -71,15 +70,31 @@ export const AppShell: React.FC<AppShellProps> = ({
             onClick={onNavigate}
             title={isCollapsed ? item.label : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition-colors ${
+              `group flex items-center ${
+                isCollapsed ? 'justify-center px-0 py-1.5' : 'gap-3 px-2.5 py-2'
+              } rounded-2xl text-[13px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-[#E6EFE8] text-[#28654D]'
-                  : 'text-[#4A5C52] hover:bg-[#F7F9F6] hover:text-[#20332B]'
+                  ? isCollapsed
+                    ? 'text-[#203032]'
+                    : 'bg-[#F0F3F2] text-[#202927]'
+                  : 'text-[#737E7A] hover:bg-[#F5F6F8] hover:text-[#202927]'
               }`
             }
           >
-            <span className="shrink-0">{item.icon}</span>
-            {!isCollapsed && <span className="truncate">{item.label}</span>}
+            {({ isActive }) => (
+              <>
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    isActive
+                      ? 'bg-[#203032] text-white shadow-xs'
+                      : 'bg-transparent text-[#737E7A] group-hover:text-[#202927]'
+                  }`}
+                >
+                  {item.icon}
+                </span>
+                {!isCollapsed && <span className="truncate">{item.label}</span>}
+              </>
+            )}
           </NavLink>
         );
       })}
@@ -87,40 +102,81 @@ export const AppShell: React.FC<AppShellProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#F7F9F6] text-[#20332B] flex">
-      {/* Desktop Collapsible Sidebar */}
+    <div className="min-h-screen bg-[#F5F6F8] text-[#202927] flex">
+      {/* Desktop Minimalist Collapsible Sidebar */}
       <aside
-        className={`hidden md:flex md:flex-col shrink-0 bg-white border-r border-[#DCE5DE] transition-all duration-200 ${
-          collapsed ? 'w-[72px]' : 'w-64'
+        className={`hidden md:flex md:flex-col shrink-0 bg-white border-r border-[#E5E9E7] transition-all duration-200 ${
+          collapsed ? 'w-[76px]' : 'w-60'
         }`}
       >
-        <div className="h-16 px-4 border-b border-[#DCE5DE] flex items-center justify-between">
+        <div
+          className={`h-16 px-4 border-b border-[#E5E9E7] flex items-center ${
+            collapsed ? 'justify-center' : 'justify-between'
+          }`}
+        >
           <Link to="/" className="flex items-center gap-2.5 min-w-0">
-            <img src="/logo.png" alt="Prakriti AI logo" className="h-8 w-8 object-contain shrink-0" />
+            <img
+              src="/logo.png"
+              alt="Prakriti AI logo"
+              className="h-8 w-8 object-contain shrink-0"
+            />
             {!collapsed && (
               <div className="min-w-0">
-                <span className="block text-sm font-semibold text-[#20332B] truncate">Prakriti AI</span>
-                <span className="block text-[11px] text-[#64756B] truncate">{portalLabel}</span>
+                <span className="block text-sm font-semibold tracking-tight text-[#202927] truncate">
+                  Prakriti AI
+                </span>
+                <span className="block text-[11px] text-[#737E7A] truncate">{portalLabel}</span>
               </div>
             )}
           </Link>
-          <button
-            type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="p-1.5 rounded-lg text-[#64756B] hover:bg-[#F7F9F6] hover:text-[#20332B]"
-          >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </button>
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              aria-label="Collapse sidebar"
+              className="p-1.5 rounded-lg text-[#737E7A] hover:bg-[#F5F6F8] hover:text-[#202927] cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
         </div>
+
+        {collapsed && (
+          <div className="pt-3 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label="Expand sidebar"
+              className="p-1.5 rounded-lg text-[#737E7A] hover:bg-[#F5F6F8] hover:text-[#202927] cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
         {renderNavLinks(collapsed)}
 
-        <div className="p-3 border-t border-[#DCE5DE]">
+        <div className="p-3 border-t border-[#E5E9E7] space-y-2">
+          {!collapsed && (
+            <div className="flex items-center gap-2.5 rounded-2xl bg-[#F5F6F8] px-3 py-2">
+              <PatientAvatar name={displayName} size="sm" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-[#202927] truncate">{displayName}</p>
+                {user?.role && (
+                  <p className="text-[11px] text-[#737E7A] truncate">
+                    {getRoleDisplayLabel(user.role)}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-[#64756B] hover:bg-[#FDECEC] hover:text-[#991B1B] transition-colors"
+            title={collapsed ? 'Logout' : undefined}
+            className={`w-full flex items-center ${
+              collapsed ? 'justify-center px-0' : 'gap-3 px-3'
+            } rounded-xl py-2 text-[13px] font-medium text-[#737E7A] hover:bg-[#FDECEC] hover:text-[#B53434] transition-colors cursor-pointer`}
           >
             <LogOut className="h-4 w-4 shrink-0" />
             {!collapsed && <span>Logout</span>}
@@ -128,37 +184,37 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-[#20332B]/30 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#203032]/35 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] bg-white border-r border-[#DCE5DE] flex flex-col h-full">
-            <div className="h-16 px-4 border-b border-[#DCE5DE] flex items-center justify-between">
+          <aside className="relative z-10 w-72 max-w-[85vw] bg-white border-r border-[#E5E9E7] flex flex-col h-full">
+            <div className="h-16 px-4 border-b border-[#E5E9E7] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <img src="/logo.png" alt="Prakriti AI logo" className="h-8 w-8 object-contain" />
                 <div>
-                  <span className="block text-sm font-semibold text-[#20332B]">Prakriti AI</span>
-                  <span className="block text-[11px] text-[#64756B]">{portalLabel}</span>
+                  <span className="block text-sm font-semibold text-[#202927]">Prakriti AI</span>
+                  <span className="block text-[11px] text-[#737E7A]">{portalLabel}</span>
                 </div>
               </div>
               <button
                 type="button"
                 aria-label="Close navigation menu"
                 onClick={() => setMobileOpen(false)}
-                className="p-1.5 rounded-lg text-[#64756B] hover:bg-[#F7F9F6]"
+                className="p-1.5 rounded-lg text-[#737E7A] hover:bg-[#F5F6F8]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             {renderNavLinks(false, () => setMobileOpen(false))}
-            <div className="p-3 border-t border-[#DCE5DE]">
+            <div className="p-3 border-t border-[#E5E9E7]">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium text-[#991B1B] hover:bg-[#FDECEC]"
+                className="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#B53434] hover:bg-[#FDECEC]"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Logout</span>
@@ -168,29 +224,36 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       )}
 
-      {/* Main Content Workspace */}
+      {/* Workspace Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-[#DCE5DE] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+        {user?.isDemo && <DemoModeBanner onExitDemo={handleLogout} />}
+
+        <header className="h-16 bg-white/95 backdrop-blur-xs border-b border-[#E5E9E7] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden p-2 rounded-lg border border-[#DCE5DE] text-[#20332B] hover:bg-[#F7F9F6]"
+              className="md:hidden p-2 rounded-xl border border-[#E5E9E7] text-[#202927] hover:bg-[#F5F6F8]"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
               {breadcrumb && (
-                <p className="text-[11px] font-medium text-[#64756B] truncate">{breadcrumb}</p>
+                <p className="text-[11px] font-medium text-[#737E7A] truncate">{breadcrumb}</p>
               )}
-              <h1 className="text-base sm:text-lg font-semibold text-[#20332B] truncate">
+              <h1 className="text-base sm:text-lg font-semibold tracking-tight text-[#202927] truncate">
                 {pageTitle}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <span className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-[#F5F6F8] border border-[#E5E9E7] px-3 py-1.5 text-xs text-[#737E7A]">
+              <CalendarDays className="h-3.5 w-3.5 text-[#737E7A]" aria-hidden="true" />
+              {todayFormatted}
+            </span>
+            {topAction}
             {headerBadge}
             <div className="relative">
               <button
@@ -198,11 +261,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 onClick={() => setProfileOpen((p) => !p)}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2 rounded-[10px] border border-[#DCE5DE] bg-[#F7F9F6] px-3 py-1.5 text-sm hover:bg-[#E6EFE8]/60 transition-colors"
+                className="flex items-center gap-2 rounded-full border border-[#E5E9E7] bg-white pl-1.5 pr-3 py-1 text-xs hover:bg-[#F5F6F8] transition-colors cursor-pointer"
               >
-                <UserIcon className="h-4 w-4 text-[#28654D]" />
-                <span className="hidden sm:inline font-medium text-[#20332B] max-w-[140px] truncate">
-                  {user?.fullName || user?.username || 'Account'}
+                <PatientAvatar name={displayName} size="sm" className="h-7 w-7 text-[10px]" />
+                <span className="hidden sm:inline font-medium text-[#202927] max-w-[140px] truncate">
+                  {displayName}
                 </span>
                 {user?.role && <Badge variant="sage">{getRoleDisplayLabel(user.role)}</Badge>}
               </button>
@@ -210,24 +273,22 @@ export const AppShell: React.FC<AppShellProps> = ({
               {profileOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-xl border border-[#DCE5DE] bg-white shadow-lg py-2 z-40"
+                  className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#E5E9E7] bg-white shadow-lg py-2 z-40"
                 >
-                  <div className="px-4 py-2 border-b border-[#DCE5DE]">
-                    <p className="text-sm font-semibold text-[#20332B] truncate">
-                      {user?.fullName || user?.username}
-                    </p>
+                  <div className="px-4 py-2.5 border-b border-[#E5E9E7]">
+                    <p className="text-sm font-semibold text-[#202927] truncate">{displayName}</p>
                     {user?.email && (
-                      <p className="text-xs text-[#64756B] truncate">{user.email}</p>
+                      <p className="text-xs text-[#737E7A] truncate">{user.email}</p>
                     )}
                   </div>
                   <button
                     type="button"
                     role="menuitem"
                     onClick={handleLogout}
-                    className="w-full px-4 py-2 text-left text-sm text-[#991B1B] hover:bg-[#FDECEC] flex items-center gap-2"
+                    className="w-full px-4 py-2.5 text-left text-xs font-medium text-[#B53434] hover:bg-[#FDECEC] flex items-center gap-2 cursor-pointer"
                   >
-                    <LogOut className="h-4 w-4" />
-                    <span>Sign out</span>
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>{user?.isDemo ? 'Exit Demo' : 'Sign out'}</span>
                   </button>
                 </div>
               )}
@@ -235,26 +296,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
         </header>
 
-        {user?.isDemo && (
-          <div
-            role="status"
-            className="bg-[#E6EFE8] border-b border-[#C9DDD0] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#20332B]"
-          >
-            <div className="flex items-center gap-2">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#28654D]" aria-hidden="true" />
-              <span className="font-medium">Demo Mode — You are exploring fictional data.</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-lg border border-[#C9DDD0] bg-white px-2.5 py-1 text-xs font-medium text-[#28654D] hover:bg-[#F7F9F6] transition-colors cursor-pointer"
-            >
-              Exit Demo
-            </button>
-          </div>
-        )}
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1320px] w-full mx-auto">{children}</main>
       </div>
     </div>
   );

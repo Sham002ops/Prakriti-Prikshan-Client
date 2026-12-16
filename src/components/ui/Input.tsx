@@ -12,9 +12,13 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
     const fieldId = id || `field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     return (
       <div className="space-y-1.5">
-        <label htmlFor={fieldId} className="block text-sm font-medium text-[#20332B]">
+        <label htmlFor={fieldId} className="block text-[13px] font-medium text-[#202927]">
           {label}
-          {props.required && <span aria-hidden="true" className="text-[#B91C1C] ml-0.5">*</span>}
+          {props.required && (
+            <span aria-hidden="true" className="text-[#EF6464] ml-0.5">
+              *
+            </span>
+          )}
         </label>
         <div className="relative">
           <input
@@ -22,10 +26,10 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
             ref={ref}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${fieldId}-error` : helperText ? `${fieldId}-help` : undefined}
-            className={`w-full rounded-[10px] border bg-white px-3.5 py-2.5 text-sm text-[#20332B] placeholder-[#8A9A91] transition-colors focus:outline-none focus:ring-2 ${
+            className={`w-full rounded-[12px] border bg-white px-3.5 py-2.5 text-sm text-[#202927] placeholder-[#98A29E] transition-colors focus:outline-none focus:ring-2 ${
               error
-                ? 'border-[#B91C1C] focus:ring-[#B91C1C]/20'
-                : 'border-[#DCE5DE] focus:border-[#28654D] focus:ring-[#28654D]/20'
+                ? 'border-[#EF6464] focus:ring-[#EF6464]/20'
+                : 'border-[#E5E9E7] focus:border-[#28654D] focus:ring-[#28654D]/15'
             } ${rightAdornment ? 'pr-14' : ''} ${className}`}
             {...props}
           />
@@ -34,12 +38,12 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           )}
         </div>
         {error && (
-          <p id={`${fieldId}-error`} className="text-xs text-[#B91C1C]">
+          <p id={`${fieldId}-error`} className="text-xs text-[#B53434]">
             {error}
           </p>
         )}
         {!error && helperText && (
-          <p id={`${fieldId}-help`} className="text-xs text-[#64756B]">
+          <p id={`${fieldId}-help`} className="text-xs text-[#737E7A]">
             {helperText}
           </p>
         )}
@@ -48,6 +52,8 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
   }
 );
 InputField.displayName = 'InputField';
+
+export const FormField = InputField;
 
 interface TextareaFieldProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
@@ -60,23 +66,27 @@ export const TextareaField = React.forwardRef<HTMLTextAreaElement, TextareaField
     const fieldId = id || `field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     return (
       <div className="space-y-1.5">
-        <label htmlFor={fieldId} className="block text-sm font-medium text-[#20332B]">
+        <label htmlFor={fieldId} className="block text-[13px] font-medium text-[#202927]">
           {label}
-          {props.required && <span aria-hidden="true" className="text-[#B91C1C] ml-0.5">*</span>}
+          {props.required && (
+            <span aria-hidden="true" className="text-[#EF6464] ml-0.5">
+              *
+            </span>
+          )}
         </label>
         <textarea
           id={fieldId}
           ref={ref}
           aria-invalid={Boolean(error)}
-          className={`w-full rounded-[10px] border bg-white px-3.5 py-2.5 text-sm text-[#20332B] placeholder-[#8A9A91] transition-colors focus:outline-none focus:ring-2 ${
+          className={`w-full rounded-[12px] border bg-white px-3.5 py-2.5 text-sm text-[#202927] placeholder-[#98A29E] transition-colors focus:outline-none focus:ring-2 ${
             error
-              ? 'border-[#B91C1C] focus:ring-[#B91C1C]/20'
-              : 'border-[#DCE5DE] focus:border-[#28654D] focus:ring-[#28654D]/20'
+              ? 'border-[#EF6464] focus:ring-[#EF6464]/20'
+              : 'border-[#E5E9E7] focus:border-[#28654D] focus:ring-[#28654D]/15'
           } ${className}`}
           {...props}
         />
-        {error && <p className="text-xs text-[#B91C1C]">{error}</p>}
-        {!error && helperText && <p className="text-xs text-[#64756B]">{helperText}</p>}
+        {error && <p className="text-xs text-[#B53434]">{error}</p>}
+        {!error && helperText && <p className="text-xs text-[#737E7A]">{helperText}</p>}
       </div>
     );
   }

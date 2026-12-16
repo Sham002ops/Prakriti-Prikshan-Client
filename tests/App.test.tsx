@@ -366,8 +366,9 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
     window.history.pushState({}, '', '/doctor/dashboard');
     render(<App />);
     expect(await screen.findByText(/Joshi Ayur Clinic · Verified Ayurvedic Workspace/i)).toBeInTheDocument();
-    expect(screen.getByText('Active Patients')).toBeInTheDocument();
+    expect(screen.getByText('Total Patients')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Add Patient/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/M7\.3|M7\.4|Milestone/i)).not.toBeInTheDocument();
   });
 
   it('allows ADMIN to review and approve pending doctor application in /admin/dashboard', async () => {
@@ -749,10 +750,11 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
       expect(postSpy).toHaveBeenCalledWith('/api/auth/demo', { role: 'patient' })
     );
     expect(
-      await screen.findByText('Demo Mode — You are exploring fictional data.')
+      await screen.findByText('Demo Mode — Exploring fictional data')
     ).toBeInTheDocument();
     expect(screen.getByText(/Welcome back, Demo Patient/i)).toBeInTheDocument();
     expect(screen.getByText('Profile status: Complete')).toBeInTheDocument();
+    expect(screen.queryByText(/M7\.3|M7\.4|Milestone/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Exit Demo' }));
     await waitFor(() =>
@@ -837,7 +839,7 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
       await screen.findByText(/Prana Demo Ayurveda Clinic · Verified Ayurvedic Workspace/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Demo Mode — You are exploring fictional data.')
+      screen.getByText('Demo Mode — Exploring fictional data')
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Edit Details/i })).not.toBeInTheDocument();
   });

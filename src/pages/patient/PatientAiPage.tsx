@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2, Plus, Send } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  History,
+  Loader2,
+  MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  RotateCcw,
+  Send,
+  Sparkles,
+} from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -13,8 +25,14 @@ interface ChatMessage {
   text: string;
 }
 
+interface ConversationSummary {
+  id: string;
+  title: string | null;
+  updatedAt?: string;
+}
+
 interface ConversationsListResponse {
-  conversations: Array<{ id: string; title: string | null }>;
+  conversations: ConversationSummary[];
 }
 
 interface ConversationMessagesResponse {
@@ -27,6 +45,12 @@ interface ConversationMessagesResponse {
 
 const STREAM_IDLE_TIMEOUT_MS = 25_000;
 
+const SUGGESTED_PROMPTS = [
+  'What are the key traits of Vata, Pitta, and Kapha?',
+  'Suggest a calming Ayurvedic Dinacharya morning routine.',
+  'How does Ayurveda describe Agni and digestive balance?',
+];
+
 export default function PatientAiPage() {
   const { isAuthenticated, token, user } = useAuth();
   const wsRef = useRef<WebSocket | null>(null);
@@ -38,6 +62,9 @@ export default function PatientAiPage() {
     localStorage.getItem('prakriti_active_conversation_id')
   );
 
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [activeConvId, setActiveConvId] = useState<string | null>(conversationIdRef.current);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
   const [typing, setTyping] = useState(false);
@@ -45,6 +72,8 @@ export default function PatientAiPage() {
   const [connecting, setConnecting] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [reconnectTick, setReconnectTick] = useState(0);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [lastUserQuestion, setLastUserQuestion] = useState<string | null>(null);
   const [demoAiRemaining, setDemoAiRemaining] = useState<number | null>(() =>
     user?.isDemo && typeof user.demoAiLimit === 'number'
       ? Math.max(0, user.demoAiLimit - (user.demoAiUsed ?? 0))
@@ -81,45 +110,57 @@ export default function PatientAiPage() {
     }, STREAM_IDLE_TIMEOUT_MS);
   }, [append]);
 
+  const loadConversationMessages = useCallback(async (convId: string) => {
+    try {
+      const msgRes = await apiClient.get<ConversationMessagesResponse>(
+        `/api/conversations/${convId}/messages`
+      );
+      setMessages(
+        msgRes.data.messages.map((m) => ({
+          id: m.id,
+          sender: m.role === 'USER' ? 'user' : m.role === 'ASSISTANT' ? 'bot' : 'system',
+          text: m.content,
+        }))
+      );
+    } catch {
+      // ignore fetch error for fresh conversation
+    }
+  }, []);
+
+  const refreshConversationsList = useCallback(async () => {
+    try {
+      const listRes = await apiClient.get<ConversationsListResponse>('/api/conversations');
+      const list = listRes.data.conversations || [];
+      setConversations(list);
+      return list;
+    } catch {
+      return [];
+    }
+  }, []);
+
   useEffect(() => {
     if (!isAuthenticated || !isBackendConfigured) return;
     let cancelled = false;
 
     async function loadHistory() {
-      try {
-        let convId = conversationIdRef.current;
-        if (!convId) {
-          const listRes = await apiClient.get<ConversationsListResponse>('/api/conversations');
-          convId = listRes.data.conversations?.[0]?.id ?? null;
-          if (convId) {
-            conversationIdRef.current = convId;
-            localStorage.setItem('prakriti_active_conversation_id', convId);
-          }
-        }
-        if (!convId || cancelled) return;
-
-        const msgRes = await apiClient.get<ConversationMessagesResponse>(
-          `/api/conversations/${convId}/messages`
-        );
-        if (cancelled) return;
-
-        setMessages(
-          msgRes.data.messages.map((m) => ({
-            id: m.id,
-            sender: m.role === 'USER' ? 'user' : m.role === 'ASSISTANT' ? 'bot' : 'system',
-            text: m.content,
-          }))
-        );
-      } catch {
-        // Fresh conversation starts on first message
+      const list = await refreshConversationsList();
+      if (cancelled) return;
+      let convId = conversationIdRef.current;
+      if (!convId && list.length > 0) {
+        convId = list[0].id;
+        conversationIdRef.current = convId;
+        setActiveConvId(convId);
+        localStorage.setItem('prakriti_active_conversation_id', convId);
       }
+      if (!convId || cancelled) return;
+      await loadConversationMessages(convId);
     }
 
     void loadHistory();
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, refreshConversationsList, loadConversationMessages]);
 
   useEffect(() => {
     const el = messagesContainerRef.current;
@@ -177,8 +218,13 @@ export default function PatientAiPage() {
             };
 
             if (data.conversationId) {
+              const isNew = conversationIdRef.current !== data.conversationId;
               conversationIdRef.current = data.conversationId;
+              setActiveConvId(data.conversationId);
               localStorage.setItem('prakriti_active_conversation_id', data.conversationId);
+              if (isNew) {
+                void refreshConversationsList();
+              }
             }
 
             if (data.type === 'prakriti-answer' && typeof data.answer === 'string') {
@@ -247,18 +293,27 @@ export default function PatientAiPage() {
       wsRef.current = null;
       setConnected(false);
     };
-  }, [isAuthenticated, token, reconnectTick, append, updateLastBotMessage, resetStreamTimeout]);
+  }, [
+    isAuthenticated,
+    token,
+    reconnectTick,
+    append,
+    updateLastBotMessage,
+    resetStreamTimeout,
+    refreshConversationsList,
+  ]);
 
-  const handleSendMessage = () => {
-    const messageToSend = messageRef.current?.value?.trim();
-    if (!messageToSend || loading) return;
+  const sendPrompt = (promptText: string) => {
+    const trimmed = promptText.trim();
+    if (!trimmed || loading) return;
 
     if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
       append({ sender: 'system', text: 'Connection not ready. Please wait or reconnect.' });
       return;
     }
 
-    append({ sender: 'user', text: messageToSend });
+    setLastUserQuestion(trimmed);
+    append({ sender: 'user', text: trimmed });
     setLoading(true);
     setTyping(true);
     append({ sender: 'bot', text: '' });
@@ -267,7 +322,7 @@ export default function PatientAiPage() {
     wsRef.current.send(
       JSON.stringify({
         type: 'prakriti-doubt',
-        question: messageToSend,
+        question: trimmed,
         ...(conversationIdRef.current ? { conversationId: conversationIdRef.current } : {}),
       })
     );
@@ -276,116 +331,268 @@ export default function PatientAiPage() {
     if (messageRef.current) messageRef.current.value = '';
   };
 
+  const handleSendMessage = () => {
+    sendPrompt(messageRef.current?.value || '');
+  };
+
   const handleStartNewConversation = () => {
     conversationIdRef.current = null;
+    setActiveConvId(null);
     localStorage.removeItem('prakriti_active_conversation_id');
     setMessages([]);
   };
 
+  const handleSelectConversation = async (convId: string) => {
+    conversationIdRef.current = convId;
+    setActiveConvId(convId);
+    localStorage.setItem('prakriti_active_conversation_id', convId);
+    await loadConversationMessages(convId);
+  };
+
+  const handleCopy = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1500);
+    } catch {
+      // clipboard unsupported
+    }
+  };
+
   return (
     <PatientLayout title="Ayurvedic AI Assistant" breadcrumb="Patient Portal / AI Assistant">
-      <Card className="flex flex-col h-[calc(100vh-11rem)] min-h-[480px]">
-        <div className="px-5 py-3.5 border-b border-[#DCE5DE] flex flex-wrap items-center justify-between gap-3 bg-white rounded-t-xl">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-sm font-semibold text-[#20332B]">Educational Ayurveda Chat</h2>
-            <Badge variant={connected ? 'success' : connecting ? 'warning' : 'neutral'}>
-              {connected ? 'Connected' : connecting ? 'Connecting...' : 'Disconnected'}
-            </Badge>
-            {demoAiRemaining !== null && (
-              <Badge variant={demoAiRemaining > 0 ? 'sage' : 'warning'}>
-                {demoAiRemaining > 0
-                  ? `${demoAiRemaining} demo messages left`
-                  : 'Demo AI limit reached'}
+      <Card className="flex overflow-hidden h-[calc(100vh-11.5rem)] min-h-[520px]">
+        {/* Collapsible Conversation Sidebar */}
+        {sidebarOpen && (
+          <aside className="hidden md:flex md:w-64 shrink-0 flex-col border-r border-[#E5E9E7] bg-[#F5F6F8]/60">
+            <div className="p-3.5 border-b border-[#E5E9E7] flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#202927]">
+                <History className="h-3.5 w-3.5 text-[#737E7A]" />
+                Conversations
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleStartNewConversation}
+                leftIcon={<Plus className="h-3.5 w-3.5" />}
+              >
+                New Chat
+              </Button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
+              {conversations.length === 0 ? (
+                <p className="px-2.5 py-4 text-xs text-[#737E7A]">
+                  Your persisted Ayurvedic conversations will appear here.
+                </p>
+              ) : (
+                conversations.map((conv) => (
+                  <button
+                    key={conv.id}
+                    type="button"
+                    onClick={() => void handleSelectConversation(conv.id)}
+                    className={`w-full text-left rounded-xl px-3 py-2 text-xs transition-colors flex items-center gap-2 cursor-pointer ${
+                      activeConvId === conv.id
+                        ? 'bg-[#203032] text-white font-medium'
+                        : 'text-[#202927] hover:bg-white'
+                    }`}
+                  >
+                    <MessageSquare className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                    <span className="truncate">{conv.title || 'Ayurveda Conversation'}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </aside>
+        )}
+
+        {/* Main Chat Surface */}
+        <div className="flex-1 flex flex-col min-w-0 bg-white">
+          <div className="px-5 py-3.5 border-b border-[#E5E9E7] flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                aria-label={sidebarOpen ? 'Hide conversation history' : 'Show conversation history'}
+                onClick={() => setSidebarOpen((o) => !o)}
+                className="hidden md:inline-flex p-1.5 rounded-lg border border-[#E5E9E7] text-[#737E7A] hover:text-[#202927] hover:bg-[#F5F6F8] cursor-pointer"
+              >
+                {sidebarOpen ? (
+                  <PanelLeftClose className="h-4 w-4" />
+                ) : (
+                  <PanelLeftOpen className="h-4 w-4" />
+                )}
+              </button>
+              <div className="h-8 w-8 rounded-xl bg-[#203032] text-[#24C78E] flex items-center justify-center">
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-[#202927]">Educational Ayurveda Chat</h2>
+              </div>
+              <Badge
+                variant={connected ? 'success' : connecting ? 'warning' : 'neutral'}
+                dot
+              >
+                {connected ? 'Connected' : connecting ? 'Connecting...' : 'Disconnected'}
               </Badge>
-            )}
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleStartNewConversation}
-            leftIcon={<Plus className="h-3.5 w-3.5" />}
-          >
-            New Chat
-          </Button>
-        </div>
+              {demoAiRemaining !== null && (
+                <Badge variant={demoAiRemaining > 0 ? 'info' : 'warning'} dot>
+                  {demoAiRemaining > 0
+                    ? `${demoAiRemaining} demo messages left`
+                    : 'Demo AI limit reached'}
+                </Badge>
+              )}
+            </div>
 
-        <div
-          ref={messagesContainerRef}
-          aria-live="polite"
-          className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F7F9F6]"
-        >
-          <div className="rounded-xl border border-[#DCE5DE] bg-white px-4 py-3 text-sm text-[#20332B] max-w-2xl">
-            Ask educational questions about Ayurveda, Prakriti, Dosha concepts, and daily routines. This assistant provides general educational guidance only, not medical diagnosis.
-          </div>
-
-          {connectionError && (
-            <div className="rounded-xl border border-[#F5BDBD] bg-[#FDECEC] px-4 py-3 text-xs text-[#991B1B] flex items-center justify-between gap-3">
-              <span>{connectionError}</span>
+            <div className="flex items-center gap-2">
+              {!sidebarOpen && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleStartNewConversation}
+                  leftIcon={<Plus className="h-3.5 w-3.5" />}
+                >
+                  New Chat
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setReconnectTick((n) => n + 1)}
+                className="md:hidden"
+                onClick={handleStartNewConversation}
+                leftIcon={<Plus className="h-3.5 w-3.5" />}
               >
-                Retry
+                New Chat
               </Button>
             </div>
-          )}
+          </div>
 
-          {messages.map((msg) =>
-            msg.sender === 'user' ? (
-              <div key={msg.id} className="flex justify-end">
-                <div className="rounded-xl bg-[#28654D] text-white px-4 py-2.5 text-sm max-w-[80%] shadow-xs">
-                  {msg.text}
-                </div>
-              </div>
-            ) : msg.sender === 'bot' ? (
-              <div key={msg.id} className="flex justify-start">
-                <div className="rounded-xl border border-[#DCE5DE] bg-white text-[#20332B] px-4 py-2.5 text-sm max-w-[85%] whitespace-pre-wrap">
-                  {msg.text || '...'}
-                </div>
-              </div>
-            ) : (
-              <div key={msg.id} className="flex justify-center">
-                <span className="rounded-full bg-[#FEF5E7] border border-[#F6D7A7] px-3 py-1 text-xs text-[#9A5B13]">
-                  {msg.text}
-                </span>
-              </div>
-            )
-          )}
-
-          {typing && (
-            <div className="flex items-center gap-2 text-xs text-[#64756B]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#28654D]" />
-              <span>Generating response...</span>
-            </div>
-          )}
-        </div>
-
-        <div className="p-4 border-t border-[#DCE5DE] bg-white rounded-b-xl flex items-center gap-2.5">
-          <label htmlFor="ai-chat-input" className="sr-only">
-            Ask Prakriti AI
-          </label>
-          <input
-            id="ai-chat-input"
-            ref={messageRef}
-            type="text"
-            placeholder="Ask an educational question about Prakriti or Ayurveda..."
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                handleSendMessage();
-              }
-            }}
-            className="flex-1 rounded-[10px] border border-[#DCE5DE] bg-[#F7F9F6] px-3.5 py-2.5 text-sm text-[#20332B] placeholder-[#8A9A91] focus:outline-none focus:border-[#28654D] focus:ring-2 focus:ring-[#28654D]/20"
-          />
-          <Button
-            onClick={handleSendMessage}
-            disabled={loading || !connected}
-            loading={loading}
-            rightIcon={!loading ? <Send className="h-4 w-4" /> : undefined}
+          <div
+            ref={messagesContainerRef}
+            aria-live="polite"
+            className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F5F6F8]/70"
           >
-            Send
-          </Button>
+            <div className="rounded-2xl border border-[#E5E9E7] bg-white px-4 py-3 text-xs sm:text-sm text-[#737E7A] max-w-2xl">
+              Ask educational questions about Ayurveda, Prakriti, Dosha concepts, and daily routines. This assistant provides general educational guidance only, not medical diagnosis.
+            </div>
+
+            {messages.length === 0 && (
+              <div className="space-y-2.5 pt-2">
+                <p className="text-xs font-medium text-[#737E7A]">Suggested conversation starters</p>
+                <div className="flex flex-wrap gap-2">
+                  {SUGGESTED_PROMPTS.map((starter) => (
+                    <button
+                      key={starter}
+                      type="button"
+                      disabled={!connected || loading || demoAiRemaining === 0}
+                      onClick={() => sendPrompt(starter)}
+                      className="rounded-full border border-[#E5E9E7] bg-white px-3.5 py-2 text-xs text-[#202927] hover:border-[#203032] hover:bg-[#F0F3F2] transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {starter}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {connectionError && (
+              <div className="rounded-2xl border border-[#F7CACA] bg-[#FDECEC] px-4 py-3 text-xs text-[#B53434] flex items-center justify-between gap-3">
+                <span>{connectionError}</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setReconnectTick((n) => n + 1)}
+                >
+                  Retry
+                </Button>
+              </div>
+            )}
+
+            {messages.map((msg) =>
+              msg.sender === 'user' ? (
+                <div key={msg.id} className="flex justify-end">
+                  <div className="rounded-[18px] rounded-br-sm bg-[#203032] text-white px-4 py-2.5 text-sm max-w-[80%] shadow-xs">
+                    {msg.text}
+                  </div>
+                </div>
+              ) : msg.sender === 'bot' ? (
+                <div key={msg.id} className="flex flex-col items-start gap-1.5">
+                  <div className="rounded-[18px] rounded-bl-sm border border-[#E5E9E7] bg-white text-[#202927] px-4 py-3 text-sm max-w-[85%] whitespace-pre-wrap leading-relaxed shadow-[0_2px_10px_rgba(32,48,50,0.03)]">
+                    {msg.text || '...'}
+                  </div>
+                  {msg.text && !loading && (
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy(msg.id, msg.text)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] text-[#737E7A] hover:text-[#202927] cursor-pointer"
+                    >
+                      {copiedId === msg.id ? (
+                        <>
+                          <Check className="h-3 w-3 text-[#24C78E]" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          Copy
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div key={msg.id} className="flex flex-col items-center gap-2">
+                  <span className="rounded-full bg-[#FDF6E2] border border-[#F4DF9F] px-3.5 py-1 text-xs text-[#8F650D]">
+                    {msg.text}
+                  </span>
+                  {lastUserQuestion && connected && !loading && demoAiRemaining !== 0 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => sendPrompt(lastUserQuestion)}
+                      leftIcon={<RotateCcw className="h-3 w-3" />}
+                    >
+                      Retry last question
+                    </Button>
+                  )}
+                </div>
+              )
+            )}
+
+            {typing && (
+              <div className="flex items-center gap-2 text-xs text-[#737E7A]">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#24C78E]" />
+                <span>Generating response...</span>
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 border-t border-[#E5E9E7] bg-white flex items-center gap-2.5">
+            <label htmlFor="ai-chat-input" className="sr-only">
+              Ask Prakriti AI
+            </label>
+            <input
+              id="ai-chat-input"
+              ref={messageRef}
+              type="text"
+              disabled={demoAiRemaining === 0}
+              placeholder="Ask an educational question about Prakriti or Ayurveda..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleSendMessage();
+                }
+              }}
+              className="flex-1 rounded-[12px] border border-[#E5E9E7] bg-[#F5F6F8] px-4 py-2.5 text-sm text-[#202927] placeholder-[#98A29E] focus:bg-white focus:outline-none focus:border-[#28654D] focus:ring-2 focus:ring-[#28654D]/15 disabled:opacity-55"
+            />
+            <Button
+              variant="dark"
+              onClick={handleSendMessage}
+              disabled={loading || !connected || demoAiRemaining === 0}
+              loading={loading}
+              rightIcon={!loading ? <Send className="h-4 w-4" /> : undefined}
+            >
+              Send
+            </Button>
+          </div>
         </div>
       </Card>
     </PatientLayout>

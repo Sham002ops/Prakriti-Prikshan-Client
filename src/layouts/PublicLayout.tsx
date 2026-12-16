@@ -36,12 +36,14 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9F6] text-[#20332B]">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#DCE5DE]">
+    <div className="min-h-screen flex flex-col bg-[#F5F6F8] text-[#202927]">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-[#E5E9E7]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <img src="/logo.png" alt="Prakriti AI logo" className="h-9 w-9 object-contain" />
-            <span className="text-lg font-semibold tracking-tight text-[#20332B]">Prakriti AI</span>
+            <span className="text-base font-semibold tracking-tight text-[#202927]">
+              Prakriti AI
+            </span>
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6">
@@ -49,16 +51,16 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
               <Link
                 key={link.label}
                 to={link.to}
-                className="text-sm font-medium text-[#64756B] hover:text-[#20332B] transition-colors"
+                className="text-[13px] font-medium text-[#737E7A] hover:text-[#202927] transition-colors"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-2">
             {isAuthenticated ? (
-              <Button size="sm" onClick={() => navigate(getDefaultDashboardPath(user))}>
+              <Button variant="dark" size="sm" onClick={() => navigate(getDefaultDashboardPath(user))}>
                 Open Workspace
               </Button>
             ) : (
@@ -79,21 +81,21 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                   {demoMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute right-0 mt-2 w-60 rounded-xl border border-[#DCE5DE] bg-white shadow-lg py-1.5 z-50"
+                      className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#E5E9E7] bg-white shadow-lg py-1.5 z-50"
                     >
                       <button
                         type="button"
                         role="menuitem"
                         disabled={demoLoading !== null}
                         onClick={() => void handleLaunchDemo('patient')}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#F7F9F6] flex items-start gap-2.5 transition-colors disabled:opacity-60"
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#F5F6F8] flex items-start gap-2.5 transition-colors disabled:opacity-60 cursor-pointer"
                       >
-                        <User className="h-4 w-4 text-[#28654D] shrink-0 mt-0.5" />
+                        <User className="h-4 w-4 text-[#24C78E] shrink-0 mt-0.5" />
                         <span>
-                          <span className="block text-sm font-medium text-[#20332B]">
+                          <span className="block text-sm font-medium text-[#202927]">
                             Explore as Patient
                           </span>
-                          <span className="block text-xs text-[#64756B]">
+                          <span className="block text-xs text-[#737E7A]">
                             No registration required
                           </span>
                         </span>
@@ -103,14 +105,14 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                         role="menuitem"
                         disabled={demoLoading !== null}
                         onClick={() => void handleLaunchDemo('doctor')}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#F7F9F6] flex items-start gap-2.5 transition-colors disabled:opacity-60"
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[#F5F6F8] flex items-start gap-2.5 transition-colors disabled:opacity-60 cursor-pointer"
                       >
-                        <Stethoscope className="h-4 w-4 text-[#28654D] shrink-0 mt-0.5" />
+                        <Stethoscope className="h-4 w-4 text-[#35C4D8] shrink-0 mt-0.5" />
                         <span>
-                          <span className="block text-sm font-medium text-[#20332B]">
+                          <span className="block text-sm font-medium text-[#202927]">
                             Explore as Doctor
                           </span>
-                          <span className="block text-xs text-[#64756B]">
+                          <span className="block text-xs text-[#737E7A]">
                             Fictional clinical workspace
                           </span>
                         </span>
@@ -122,7 +124,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
                   Sign In
                 </Button>
-                <Button size="sm" onClick={() => navigate('/signup')}>
+                <Button variant="dark" size="sm" onClick={() => navigate('/signup')}>
                   Get Started
                 </Button>
               </>
@@ -133,35 +135,36 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             type="button"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setMobileOpen((o) => !o)}
-            className="md:hidden p-2 rounded-lg border border-[#DCE5DE] text-[#20332B] hover:bg-[#F7F9F6]"
+            className="md:hidden p-2 rounded-xl border border-[#E5E9E7] text-[#202927] hover:bg-[#F5F6F8]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
         {demoError && (
-          <div className="border-t border-[#F5BDBD] bg-[#FDECEC] px-4 py-2 text-center text-xs text-[#991B1B]">
+          <div className="border-t border-[#F7CACA] bg-[#FDECEC] px-4 py-2 text-center text-xs text-[#B53434]">
             {demoError}
           </div>
         )}
 
         {mobileOpen && (
-          <div className="md:hidden border-t border-[#DCE5DE] bg-white px-4 py-4 space-y-3">
+          <div className="md:hidden border-t border-[#E5E9E7] bg-white px-4 py-4 space-y-3">
             <div className="flex flex-col space-y-2">
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
                   to={link.to}
                   onClick={() => setMobileOpen(false)}
-                  className="py-1.5 text-sm font-medium text-[#20332B]"
+                  className="py-1.5 text-sm font-medium text-[#202927]"
                 >
                   {link.label}
                 </Link>
               ))}
             </div>
-            <div className="pt-2 border-t border-[#DCE5DE] flex flex-col gap-2">
+            <div className="pt-2 border-t border-[#E5E9E7] flex flex-col gap-2">
               {isAuthenticated ? (
                 <Button
+                  variant="dark"
                   fullWidth
                   size="sm"
                   onClick={() => {
@@ -207,6 +210,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                     Sign In
                   </Button>
                   <Button
+                    variant="dark"
                     fullWidth
                     size="sm"
                     onClick={() => {
@@ -225,20 +229,20 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
       <main className="flex-1">{children}</main>
 
-      <footer className="bg-white border-t border-[#DCE5DE] mt-16">
+      <footer className="bg-white border-t border-[#E5E9E7] mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <img src="/logo.png" alt="Prakriti AI logo" className="h-7 w-7 object-contain" />
-            <span className="text-sm font-semibold text-[#20332B]">Prakriti AI</span>
+            <span className="text-sm font-semibold text-[#202927]">Prakriti AI</span>
           </div>
-          <p className="text-xs text-[#64756B] max-w-xl">
-            Educational Ayurveda &amp; wellness platform. Prototype assessment and AI guidance are for informational purposes only and do not constitute medical diagnosis or treatment.
+          <p className="text-xs text-[#737E7A] max-w-xl">
+            Educational Ayurveda &amp; wellness platform. Assessment tools and AI guidance are for informational purposes only and do not constitute medical diagnosis or treatment.
           </p>
-          <div className="flex items-center gap-4 text-xs text-[#64756B]">
-            <Link to="/for-doctors" className="hover:text-[#20332B]">
+          <div className="flex items-center gap-4 text-xs text-[#737E7A]">
+            <Link to="/for-doctors" className="hover:text-[#202927]">
               For Doctors
             </Link>
-            <Link to="/login" className="hover:text-[#20332B]">
+            <Link to="/login" className="hover:text-[#202927]">
               Sign In
             </Link>
           </div>

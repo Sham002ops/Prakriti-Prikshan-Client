@@ -128,7 +128,7 @@ export default function DoctorPatientFormPage() {
         <div className="max-w-2xl space-y-5">
           <Link
             to={isEdit && id ? `/doctor/patients/${id}` : '/doctor/patients'}
-            className="inline-flex items-center gap-1.5 text-sm text-[#28654D] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#28654D] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
@@ -143,7 +143,7 @@ export default function DoctorPatientFormPage() {
               <CardHeader>
                 <CardTitle>{isEdit ? 'Update Patient Profile' : 'Register New Clinic Patient'}</CardTitle>
                 <CardDescription>
-                  Practitioner-managed profiles remain scoped to your clinic. Patient account linking is only enabled separately via explicit consent.
+                  Practitioner-managed profiles remain scoped to your clinic workspace.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -151,7 +151,7 @@ export default function DoctorPatientFormPage() {
                   {submitError && (
                     <div
                       role="alert"
-                      className="rounded-lg border border-[#F5BDBD] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#991B1B]"
+                      className="rounded-xl border border-[#F7CACA] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#B53434]"
                     >
                       {submitError}
                     </div>
@@ -182,14 +182,14 @@ export default function DoctorPatientFormPage() {
                       onChange={(e) => setForm((f) => ({ ...f, dateOfBirth: e.target.value }))}
                     />
                     <div className="space-y-1.5">
-                      <label htmlFor="patient-gender" className="block text-sm font-medium text-[#20332B]">
+                      <label htmlFor="patient-gender" className="block text-[13px] font-medium text-[#202927]">
                         Gender (Optional)
                       </label>
                       <select
                         id="patient-gender"
                         value={form.gender}
                         onChange={(e) => setForm((f) => ({ ...f, gender: e.target.value }))}
-                        className="w-full h-[42px] rounded-[10px] border border-[#DCE5DE] bg-white px-3 text-sm text-[#20332B] focus:border-[#28654D] focus:outline-none"
+                        className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927] focus:border-[#28654D] focus:outline-none"
                       >
                         <option value="">Not specified</option>
                         <option value="Female">Female</option>
@@ -237,7 +237,7 @@ export default function DoctorPatientFormPage() {
                         Cancel
                       </Button>
                     </Link>
-                    <Button type="submit" loading={submitting}>
+                    <Button type="submit" variant="dark" loading={submitting}>
                       {isEdit ? 'Save Patient Changes' : 'Create Patient Record'}
                     </Button>
                   </div>

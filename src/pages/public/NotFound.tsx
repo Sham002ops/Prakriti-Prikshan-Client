@@ -10,8 +10,8 @@ export default function NotFound() {
         <Card>
           <CardContent className="p-8 text-center space-y-4">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#28654D]">404</p>
-            <h1 className="text-2xl font-bold text-[#20332B]">Page Not Found</h1>
-            <p className="text-sm text-[#64756B]">
+            <h1 className="text-2xl font-bold text-[#202927]">Page Not Found</h1>
+            <p className="text-sm text-[#737E7A]">
               The page you requested does not exist or may have been moved.
             </p>
             <div className="flex justify-center gap-3 pt-2">
@@ -19,7 +19,7 @@ export default function NotFound() {
                 <Button variant="outline">Back Home</Button>
               </Link>
               <Link to="/login">
-                <Button>Sign In</Button>
+                <Button variant="dark">Sign In</Button>
               </Link>
             </div>
           </CardContent>

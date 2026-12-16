@@ -1,7 +1,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,17 +14,18 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-[#28654D] text-white hover:bg-[#1F503D] border border-transparent',
-  secondary: 'bg-[#E6EFE8] text-[#20332B] hover:bg-[#D5E4D8] border border-[#DCE5DE]',
-  outline: 'bg-white text-[#20332B] hover:bg-[#F7F9F6] border border-[#DCE5DE]',
-  ghost: 'bg-transparent text-[#20332B] hover:bg-[#E6EFE8]/60 border border-transparent',
-  danger: 'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-transparent',
+  primary: 'bg-[#28654D] text-white hover:bg-[#1F503D] border border-transparent shadow-xs',
+  dark: 'bg-[#203032] text-white hover:bg-[#2C4140] border border-transparent shadow-xs',
+  secondary: 'bg-[#F0F3F2] text-[#202927] hover:bg-[#E5E9E7] border border-[#E5E9E7]',
+  outline: 'bg-white text-[#202927] hover:bg-[#F5F6F8] border border-[#E5E9E7]',
+  ghost: 'bg-transparent text-[#202927] hover:bg-[#F0F3F2] border border-transparent',
+  danger: 'bg-[#EF6464] text-white hover:bg-[#DC4E4E] border border-transparent',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-sm rounded-lg',
-  md: 'h-10 px-4 text-sm rounded-[10px]',
-  lg: 'h-11 px-5 text-base rounded-[10px]',
+  sm: 'h-9 px-3.5 text-xs rounded-[10px]',
+  md: 'h-10 px-4 text-sm rounded-[12px]',
+  lg: 'h-11 px-5 text-sm rounded-[12px]',
 };
 
 export const Button: React.FC<ButtonProps> = ({

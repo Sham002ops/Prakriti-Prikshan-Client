@@ -84,7 +84,7 @@ export default function DoctorConsultationFormPage() {
       }
     };
 
-    load();
+    void load();
     return () => {
       active = false;
     };
@@ -158,22 +158,22 @@ export default function DoctorConsultationFormPage() {
           <div className="flex items-center justify-between gap-2">
             <Link
               to="/doctor/consultations"
-              className="inline-flex items-center gap-1.5 text-sm text-[#28654D] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#28654D] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               All Consultations
             </Link>
             {isEdit && (
-              <Badge variant={form.status === 'COMPLETED' ? 'success' : 'neutral'}>
+              <Badge variant={form.status === 'COMPLETED' ? 'success' : 'lavender'} dot>
                 {form.status}
               </Badge>
             )}
           </div>
 
-          <div className="rounded-xl border border-[#DCE5DE] bg-[#F7F9F6] px-4 py-3 text-xs text-[#4A5C52] flex items-start gap-2">
+          <div className="rounded-2xl border border-[#E5E9E7] bg-white px-4 py-3 text-xs text-[#737E7A] flex items-start gap-2.5 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
             <Lock className="h-4 w-4 text-[#28654D] shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              Practitioner-authored record only. Clinical consultation contents are stored privately in your clinic workspace and are never transmitted to AI generation services.
+              Practitioner-authored record only. Consultation records are stored privately in your clinic workspace and are never transmitted to AI generation services.
             </span>
           </div>
 
@@ -184,7 +184,7 @@ export default function DoctorConsultationFormPage() {
           ) : patients.length === 0 && !isEdit ? (
             <Card>
               <CardContent className="p-6 space-y-3 text-center">
-                <p className="text-sm font-medium text-[#20332B]">
+                <p className="text-sm font-medium text-[#202927]">
                   Add an active clinic patient before starting a consultation.
                 </p>
                 <Link to="/doctor/patients/new">
@@ -204,14 +204,14 @@ export default function DoctorConsultationFormPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {savedBanner && (
-                  <div className="rounded-lg border border-[#BBE0CB] bg-[#EAF5EF] px-3.5 py-2.5 text-sm text-[#1E6B47]">
+                  <div className="rounded-xl border border-[#BCECD9] bg-[#E8FAF3] px-3.5 py-2.5 text-sm text-[#157350]">
                     {savedBanner}
                   </div>
                 )}
                 {submitError && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-[#F5BDBD] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#991B1B]"
+                    className="rounded-xl border border-[#F7CACA] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#B53434]"
                   >
                     {submitError}
                   </div>
@@ -219,15 +219,15 @@ export default function DoctorConsultationFormPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="consult-patient" className="block text-sm font-medium text-[#20332B]">
-                      Patient <span className="text-[#B91C1C]">*</span>
+                    <label htmlFor="consult-patient" className="block text-[13px] font-medium text-[#202927]">
+                      Patient <span className="text-[#EF6464]">*</span>
                     </label>
                     <select
                       id="consult-patient"
                       disabled={isEdit}
                       value={form.patientProfileId}
                       onChange={(e) => setForm((f) => ({ ...f, patientProfileId: e.target.value }))}
-                      className="w-full h-[42px] rounded-[10px] border border-[#DCE5DE] bg-white px-3 text-sm text-[#20332B] disabled:bg-[#F7F9F6]"
+                      className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927] disabled:bg-[#F5F6F8]"
                     >
                       {patients.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -301,14 +301,15 @@ export default function DoctorConsultationFormPage() {
                     type="button"
                     variant="outline"
                     loading={submitting}
-                    onClick={() => submitWithStatus('DRAFT')}
+                    onClick={() => void submitWithStatus('DRAFT')}
                   >
-                    Save as Draft
+                    Save Draft
                   </Button>
                   <Button
                     type="button"
+                    variant="dark"
                     loading={submitting}
-                    onClick={() => submitWithStatus('COMPLETED')}
+                    onClick={() => void submitWithStatus('COMPLETED')}
                   >
                     Mark Completed
                   </Button>

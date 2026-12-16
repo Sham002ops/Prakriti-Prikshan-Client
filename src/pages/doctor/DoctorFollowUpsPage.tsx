@@ -3,11 +3,13 @@ import { Check, Plus, Repeat, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiClient, extractApiErrorMessage } from '../../Config';
 import { VerifiedDoctorGate } from '../../components/doctor/VerifiedDoctorGate';
+import { PageHeader } from '../../components/dashboard/BentoGrid';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
 import { InputField, TextareaField } from '../../components/ui/Input';
-import { EmptyState, ErrorState, PageLoader } from '../../components/ui/States';
+import { PatientAvatar } from '../../components/ui/PatientAvatar';
+import { EmptyState, ErrorState, LoadingSkeleton } from '../../components/ui/States';
 import { DoctorLayout } from '../../layouts/DoctorLayout';
 import { FollowUpItem, PatientSummary, formatShortDate } from '../../types/clinical';
 
@@ -60,7 +62,7 @@ export default function DoctorFollowUpsPage() {
   }, [filter]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -111,42 +113,45 @@ export default function DoctorFollowUpsPage() {
   return (
     <DoctorLayout title="Follow-ups" breadcrumb="Practitioner Workspace / Follow-ups">
       <VerifiedDoctorGate>
-        <div className="space-y-5">
-          <Card>
-            <CardContent className="p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="inline-flex flex-wrap rounded-[10px] border border-[#DCE5DE] bg-[#F7F9F6] p-0.5 self-start">
-                {(['ALL', 'PENDING', 'OVERDUE', 'COMPLETED', 'CANCELLED'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setFilter(tab)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                      filter === tab
-                        ? 'bg-white text-[#20332B] shadow-xs'
-                        : 'text-[#64756B] hover:text-[#20332B]'
-                    }`}
-                  >
-                    {tab === 'ALL'
-                      ? 'All'
-                      : tab === 'PENDING'
-                      ? 'Pending'
-                      : tab === 'OVERDUE'
-                      ? 'Overdue'
-                      : tab === 'COMPLETED'
-                      ? 'Completed'
-                      : 'Cancelled'}
-                  </button>
-                ))}
-              </div>
-
+        <div className="space-y-6">
+          <PageHeader
+            title="Follow-up Tasks"
+            subtitle="Monitor pending, overdue, and completed patient care reminders."
+            actions={
               <Button
+                variant="dark"
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={() => setShowCreate((v) => !v)}
               >
                 {showCreate ? 'Close Form' : 'Create Follow-up'}
               </Button>
-            </CardContent>
-          </Card>
+            }
+          />
+
+          <div className="inline-flex flex-wrap rounded-full border border-[#E5E9E7] bg-white p-1 shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
+            {(['ALL', 'PENDING', 'OVERDUE', 'COMPLETED', 'CANCELLED'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setFilter(tab)}
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
+                  filter === tab
+                    ? 'bg-[#203032] text-white'
+                    : 'text-[#737E7A] hover:text-[#202927]'
+                }`}
+              >
+                {tab === 'ALL'
+                  ? 'All'
+                  : tab === 'PENDING'
+                  ? 'Pending'
+                  : tab === 'OVERDUE'
+                  ? 'Overdue'
+                  : tab === 'COMPLETED'
+                  ? 'Completed'
+                  : 'Cancelled'}
+              </button>
+            ))}
+          </div>
 
           {showCreate && (
             <Card>
@@ -158,7 +163,7 @@ export default function DoctorFollowUpsPage() {
               </CardHeader>
               <CardContent>
                 {patients.length === 0 ? (
-                  <div className="text-sm text-[#64756B] space-y-2">
+                  <div className="text-sm text-[#737E7A] space-y-2">
                     <p>Add an active patient record before creating a follow-up.</p>
                     <Link to="/doctor/patients/new">
                       <Button size="sm">Add Patient</Button>
@@ -169,7 +174,7 @@ export default function DoctorFollowUpsPage() {
                     {createError && (
                       <div
                         role="alert"
-                        className="rounded-lg border border-[#F5BDBD] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#991B1B]"
+                        className="rounded-xl border border-[#F7CACA] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#B53434]"
                       >
                         {createError}
                       </div>
@@ -177,8 +182,8 @@ export default function DoctorFollowUpsPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label htmlFor="fu-patient" className="block text-sm font-medium text-[#20332B]">
-                          Patient <span className="text-[#B91C1C]">*</span>
+                        <label htmlFor="fu-patient" className="block text-[13px] font-medium text-[#202927]">
+                          Patient <span className="text-[#EF6464]">*</span>
                         </label>
                         <select
                           id="fu-patient"
@@ -186,7 +191,7 @@ export default function DoctorFollowUpsPage() {
                           onChange={(e) =>
                             setForm((f) => ({ ...f, patientProfileId: e.target.value }))
                           }
-                          className="w-full h-[42px] rounded-[10px] border border-[#DCE5DE] bg-white px-3 text-sm text-[#20332B]"
+                          className="w-full h-[42px] rounded-[12px] border border-[#E5E9E7] bg-white px-3 text-sm text-[#202927]"
                         >
                           {patients.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -218,7 +223,7 @@ export default function DoctorFollowUpsPage() {
                       <Button type="button" variant="outline" onClick={() => setShowCreate(false)}>
                         Cancel
                       </Button>
-                      <Button type="submit" loading={creating}>
+                      <Button type="submit" variant="dark" loading={creating}>
                         Save Follow-up
                       </Button>
                     </div>
@@ -229,13 +234,17 @@ export default function DoctorFollowUpsPage() {
           )}
 
           {actionError && (
-            <div className="rounded-xl border border-[#F5BDBD] bg-[#FDECEC] px-4 py-3 text-sm text-[#991B1B]">
+            <div className="rounded-2xl border border-[#F7CACA] bg-[#FDECEC] px-4 py-3 text-sm text-[#B53434]">
               {actionError}
             </div>
           )}
 
           {loading ? (
-            <PageLoader message="Loading follow-ups..." />
+            <Card>
+              <CardContent>
+                <LoadingSkeleton rows={4} />
+              </CardContent>
+            </Card>
           ) : error ? (
             <ErrorState message={error} onRetry={loadData} />
           ) : items.length === 0 ? (
@@ -250,79 +259,89 @@ export default function DoctorFollowUpsPage() {
               }
             />
           ) : (
-            <Card>
-              <div className="divide-y divide-[#DCE5DE]">
-                {items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-                  >
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Link
-                          to={`/doctor/patients/${item.patientProfileId}`}
-                          className="text-sm font-semibold text-[#20332B] hover:text-[#28654D]"
-                        >
-                          {item.patientProfile?.fullName || 'Patient'}
-                        </Link>
-                        {item.isOverdue ? (
-                          <Badge variant="warning">OVERDUE</Badge>
-                        ) : (
-                          <Badge
-                            variant={
-                              item.status === 'COMPLETED'
-                                ? 'success'
-                                : item.status === 'CANCELLED'
-                                ? 'neutral'
-                                : 'sage'
-                            }
-                          >
-                            {item.status}
-                          </Badge>
-                        )}
-                        <span className="text-xs text-[#64756B]">
-                          Due {formatShortDate(item.dueDate)}
-                        </span>
+            <Card className="overflow-hidden">
+              <div className="divide-y divide-[#E5E9E7]">
+                {items.map((item) => {
+                  const patientName = item.patientProfile?.fullName || 'Patient';
+                  return (
+                    <div
+                      key={item.id}
+                      className={`p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 transition-colors ${
+                        item.isOverdue ? 'bg-[#FDF6E2]/35 hover:bg-[#FDF6E2]/60' : 'hover:bg-[#F5F6F8]/60'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <PatientAvatar name={patientName} size="md" />
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Link
+                              to={`/doctor/patients/${item.patientProfileId}`}
+                              className="text-sm font-semibold text-[#202927] hover:text-[#28654D]"
+                            >
+                              {patientName}
+                            </Link>
+                            {item.isOverdue ? (
+                              <Badge variant="warning" dot>
+                                OVERDUE
+                              </Badge>
+                            ) : (
+                              <Badge
+                                variant={
+                                  item.status === 'COMPLETED'
+                                    ? 'success'
+                                    : item.status === 'CANCELLED'
+                                    ? 'neutral'
+                                    : 'lavender'
+                                }
+                                dot
+                              >
+                                {item.status}
+                              </Badge>
+                            )}
+                            <span className="text-xs text-[#737E7A]">
+                              Due {formatShortDate(item.dueDate)}
+                            </span>
+                          </div>
+                          <p className="text-sm text-[#737E7A]">{item.instructions}</p>
+                        </div>
                       </div>
-                      <p className="text-sm text-[#4A5C52]">{item.instructions}</p>
-                    </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {item.status === 'PENDING' && (
-                        <>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {item.status === 'PENDING' ? (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              disabled={mutatingId === item.id}
+                              leftIcon={<Check className="h-3.5 w-3.5 text-[#157350]" />}
+                              onClick={() => void handleStatusUpdate(item.id, 'COMPLETED')}
+                            >
+                              Mark Completed
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={mutatingId === item.id}
+                              leftIcon={<X className="h-3.5 w-3.5 text-[#EF6464]" />}
+                              onClick={() => void handleStatusUpdate(item.id, 'CANCELLED')}
+                            >
+                              Cancel
+                            </Button>
+                          </>
+                        ) : (
                           <Button
                             size="sm"
                             variant="outline"
                             disabled={mutatingId === item.id}
-                            leftIcon={<Check className="h-3.5 w-3.5 text-[#1E6B47]" />}
-                            onClick={() => handleStatusUpdate(item.id, 'COMPLETED')}
+                            onClick={() => void handleStatusUpdate(item.id, 'PENDING')}
                           >
-                            Mark Completed
+                            Reopen
                           </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={mutatingId === item.id}
-                            leftIcon={<X className="h-3.5 w-3.5 text-[#991B1B]" />}
-                            onClick={() => handleStatusUpdate(item.id, 'CANCELLED')}
-                          >
-                            Cancel
-                          </Button>
-                        </>
-                      )}
-                      {item.status !== 'PENDING' && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          disabled={mutatingId === item.id}
-                          onClick={() => handleStatusUpdate(item.id, 'PENDING')}
-                        >
-                          Reopen
-                        </Button>
-                      )}
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </Card>
           )}

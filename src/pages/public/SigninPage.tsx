@@ -91,8 +91,10 @@ export default function SigninPage() {
     <PublicLayout>
       <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-[#20332B]">Sign in to Prakriti AI</h1>
-          <p className="mt-1 text-sm text-[#64756B]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#202927]">
+            Sign in to Prakriti AI
+          </h1>
+          <p className="mt-1 text-sm text-[#737E7A]">
             Access your Patient, Doctor, or Administrator workspace
           </p>
         </div>
@@ -102,7 +104,7 @@ export default function SigninPage() {
             {formError && (
               <div
                 role="alert"
-                className="mb-5 rounded-lg border border-[#F5BDBD] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#991B1B]"
+                className="mb-5 rounded-xl border border-[#F7CACA] bg-[#FDECEC] px-3.5 py-2.5 text-sm text-[#B53434]"
               >
                 {formError}
               </div>
@@ -132,7 +134,7 @@ export default function SigninPage() {
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="text-xs font-medium text-[#64756B] hover:text-[#20332B]"
+                    className="text-xs font-medium text-[#737E7A] hover:text-[#202927]"
                   >
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
@@ -140,19 +142,19 @@ export default function SigninPage() {
               />
 
               <div className="pt-1">
-                <Button type="submit" fullWidth loading={loading} disabled={anyBusy}>
+                <Button type="submit" variant="dark" fullWidth loading={loading} disabled={anyBusy}>
                   {loading ? 'Signing in...' : 'Sign In'}
                 </Button>
               </div>
             </form>
 
-            {/* Demo Access Divider & One-Click Options */}
+            {/* Demo Access Section */}
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                <div className="w-full border-t border-[#DCE5DE]" />
+                <div className="w-full border-t border-[#E5E9E7]" />
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-3 text-[#64756B]">or explore</span>
+                <span className="bg-white px-3 text-[#737E7A]">or explore</span>
               </div>
             </div>
 
@@ -164,12 +166,12 @@ export default function SigninPage() {
                   fullWidth
                   loading={demoLoadingRole === 'patient'}
                   disabled={anyBusy}
-                  leftIcon={<User className="h-4 w-4" aria-hidden="true" />}
+                  leftIcon={<User className="h-4 w-4 text-[#28654D]" aria-hidden="true" />}
                   onClick={() => void handleDemoAccess('patient')}
                 >
                   {demoLoadingRole === 'patient' ? 'Opening demo...' : 'Try Patient Demo'}
                 </Button>
-                <p className="mt-1 text-center text-xs text-[#64756B]">
+                <p className="mt-1 text-center text-xs text-[#737E7A]">
                   No registration required.
                 </p>
               </div>
@@ -181,25 +183,25 @@ export default function SigninPage() {
                   fullWidth
                   loading={demoLoadingRole === 'doctor'}
                   disabled={anyBusy}
-                  leftIcon={<Stethoscope className="h-4 w-4 text-[#28654D]" aria-hidden="true" />}
+                  leftIcon={<Stethoscope className="h-4 w-4 text-[#35C4D8]" aria-hidden="true" />}
                   onClick={() => void handleDemoAccess('doctor')}
                 >
                   {demoLoadingRole === 'doctor' ? 'Opening demo...' : 'Try Doctor Demo'}
                 </Button>
-                <p className="mt-1 text-center text-xs text-[#64756B]">
+                <p className="mt-1 text-center text-xs text-[#737E7A]">
                   Explore the clinical workspace without registering.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-[#DCE5DE] space-y-2 text-center text-sm">
-              <p className="text-[#64756B]">
+            <div className="mt-6 pt-5 border-t border-[#E5E9E7] space-y-2 text-center text-sm">
+              <p className="text-[#737E7A]">
                 New Patient?{' '}
                 <Link to="/signup" className="font-medium text-[#28654D] hover:underline">
                   Create a Patient account
                 </Link>
               </p>
-              <p className="text-[#64756B]">
+              <p className="text-[#737E7A]">
                 Ayurvedic Practitioner?{' '}
                 <Link to="/doctor/register" className="font-medium text-[#28654D] hover:underline">
                   Apply for Doctor registration

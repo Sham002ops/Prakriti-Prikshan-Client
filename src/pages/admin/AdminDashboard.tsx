@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Search, ShieldAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Search, ShieldAlert, Users, XCircle } from 'lucide-react';
+import { PageHeader, StatCard } from '../../components/dashboard/BentoGrid';
 import { Badge, BadgeVariant } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
+import { PatientAvatar } from '../../components/ui/PatientAvatar';
 import { EmptyState, ErrorState, PageLoader } from '../../components/ui/States';
 import { apiClient, extractApiErrorMessage } from '../../Config';
 import { DoctorVerificationStatus } from '../../context/AuthContext';
@@ -100,17 +102,60 @@ export default function AdminDashboard() {
     }
   }
 
+  const pendingCount = items.filter((d) => d.verificationStatus === 'PENDING').length;
+  const verifiedCount = items.filter((d) => d.verificationStatus === 'VERIFIED').length;
+  const restrictedCount = items.filter(
+    (d) => d.verificationStatus === 'REJECTED' || d.verificationStatus === 'SUSPENDED'
+  ).length;
+
   return (
     <AdminLayout title="Doctor Verification Queue" breadcrumb="Admin Portal / Doctor Verification">
       <div className="space-y-6">
-        <div className="rounded-xl border border-[#DCE5DE] bg-white px-4 py-3 text-xs text-[#64756B]">
-          <strong>Manual Review Notice:</strong> Approving an application records manual administrator review of submitted credentials and creates the doctor's initial clinic workspace. It does not perform automated external medical council lookup.
+        <PageHeader
+          meta="Administration & Compliance"
+          title="Practitioner Verification"
+          subtitle="Review submitted credentials, provision single-practitioner clinics on approval, and enforce clinical access controls."
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            label="Applications Shown"
+            value={items.length}
+            supporting="Matching active filter"
+            icon={<Users className="h-5 w-5" />}
+            accent="cyan"
+          />
+          <StatCard
+            label="Pending Review"
+            value={pendingCount}
+            supporting="Awaiting decision"
+            icon={<Clock className="h-5 w-5" />}
+            accent="amber"
+          />
+          <StatCard
+            label="Verified Doctors"
+            value={verifiedCount}
+            supporting="Active clinic workspaces"
+            icon={<CheckCircle2 className="h-5 w-5" />}
+            accent="emerald"
+          />
+          <StatCard
+            label="Rejected / Suspended"
+            value={restrictedCount}
+            supporting="Restricted clinical access"
+            icon={<ShieldAlert className="h-5 w-5" />}
+            accent="coral"
+          />
+        </div>
+
+        <div className="rounded-2xl border border-[#E5E9E7] bg-white px-4 py-3 text-xs text-[#737E7A] shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
+          <strong>Manual Review Notice:</strong> Approving an application records manual administrator review of submitted credentials and creates the doctor&apos;s initial clinic workspace. It does not perform automated external medical council lookup.
         </div>
 
         {feedback && (
           <div
             role="status"
-            className="rounded-xl border border-[#BBE0CB] bg-[#EAF5EF] px-4 py-3 text-sm text-[#1E6B47]"
+            className="rounded-2xl border border-[#BCECD9] bg-[#E8FAF3] px-4 py-3 text-sm text-[#157350]"
           >
             {feedback}
           </div>
@@ -125,28 +170,28 @@ export default function AdminDashboard() {
               <CardDescription>Review credentials, approve, reject, or suspend accounts</CardDescription>
             </div>
             <div className="relative w-full md:w-72">
-              <Search className="h-4 w-4 text-[#64756B] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#737E7A] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 aria-label="Search doctor applications"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, reg no, clinic..."
-                className="w-full rounded-[10px] border border-[#DCE5DE] bg-[#F7F9F6] pl-9 pr-3 py-2 text-sm text-[#20332B] placeholder-[#8A9A91] focus:outline-none focus:border-[#28654D]"
+                className="w-full rounded-full border border-[#E5E9E7] bg-[#F5F6F8] pl-10 pr-4 py-2 text-sm text-[#202927] placeholder-[#98A29E] focus:bg-white focus:outline-none focus:border-[#28654D]"
               />
             </div>
           </CardHeader>
 
-          <div className="px-5 py-3 border-b border-[#DCE5DE] flex flex-wrap gap-2 bg-[#F7F9F6]/60">
+          <div className="px-6 py-3 border-b border-[#E5E9E7] flex flex-wrap gap-1.5 bg-[#F5F6F8]/60">
             {STATUS_TABS.map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setStatusFilter(tab)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   statusFilter === tab
-                    ? 'bg-[#28654D] text-white'
-                    : 'bg-white border border-[#DCE5DE] text-[#64756B] hover:text-[#20332B]'
+                    ? 'bg-[#203032] text-white'
+                    : 'bg-white border border-[#E5E9E7] text-[#737E7A] hover:text-[#202927]'
                 }`}
               >
                 {tab}
@@ -165,31 +210,34 @@ export default function AdminDashboard() {
                 />
               </div>
             ) : (
-              <div className="divide-y divide-[#DCE5DE]">
+              <div className="divide-y divide-[#E5E9E7]">
                 {items.map((doc) => (
                   <div
                     key={doc.id}
-                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#F5F6F8]/50 transition-colors"
                   >
-                    <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h3 className="text-base font-semibold text-[#20332B]">{doc.fullName}</h3>
-                        <Badge variant={statusBadgeVariant(doc.verificationStatus)}>
-                          {doc.verificationStatus}
-                        </Badge>
-                        <span className="text-xs text-[#64756B]">@{doc.user.username}</span>
-                      </div>
-                      <p className="text-sm text-[#20332B]">
-                        {doc.qualification} • {doc.specialization}
-                      </p>
-                      <p className="text-xs text-[#64756B]">
-                        Reg: <strong>{doc.registrationNumber}</strong> ({doc.registrationAuthority}) • Clinic: <strong>{doc.clinicName}</strong> • {doc.email}
-                      </p>
-                      {doc.rejectionReason && (
-                        <p className="text-xs text-[#991B1B]">
-                          <strong>Reason:</strong> {doc.rejectionReason}
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <PatientAvatar name={doc.fullName} size="md" />
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <h3 className="text-base font-semibold text-[#202927]">{doc.fullName}</h3>
+                          <Badge variant={statusBadgeVariant(doc.verificationStatus)} dot>
+                            {doc.verificationStatus}
+                          </Badge>
+                          <span className="text-xs text-[#737E7A]">@{doc.user.username}</span>
+                        </div>
+                        <p className="text-sm text-[#202927]">
+                          {doc.qualification} • {doc.specialization}
                         </p>
-                      )}
+                        <p className="text-xs text-[#737E7A]">
+                          Reg: <strong>{doc.registrationNumber}</strong> ({doc.registrationAuthority}) • Clinic: <strong>{doc.clinicName}</strong> • {doc.email}
+                        </p>
+                        {doc.rejectionReason && (
+                          <p className="text-xs text-[#B53434]">
+                            <strong>Reason:</strong> {doc.rejectionReason}
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -249,13 +297,12 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* Reason Dialog */}
         {reasonModal && (
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Verification decision reason"
-            className="fixed inset-0 z-50 bg-[#20332B]/40 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#203032]/40 backdrop-blur-[1px] flex items-center justify-center p-4"
           >
             <Card className="w-full max-w-md">
               <CardHeader>
@@ -268,7 +315,10 @@ export default function AdminDashboard() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <label htmlFor="decision-reason" className="block text-sm font-medium text-[#20332B] mb-1.5">
+                  <label
+                    htmlFor="decision-reason"
+                    className="block text-[13px] font-medium text-[#202927] mb-1.5"
+                  >
                     Reason (minimum 5 characters)
                   </label>
                   <textarea
@@ -279,10 +329,10 @@ export default function AdminDashboard() {
                       setReasonText(e.target.value);
                       setReasonError('');
                     }}
-                    className="w-full rounded-[10px] border border-[#DCE5DE] p-3 text-sm text-[#20332B] focus:outline-none focus:border-[#28654D]"
+                    className="w-full rounded-[12px] border border-[#E5E9E7] p-3 text-sm text-[#202927] focus:outline-none focus:border-[#28654D]"
                     placeholder="Enter reason..."
                   />
-                  {reasonError && <p className="mt-1 text-xs text-[#991B1B]">{reasonError}</p>}
+                  {reasonError && <p className="mt-1 text-xs text-[#B53434]">{reasonError}</p>}
                 </div>
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm" onClick={() => setReasonModal(null)}>
