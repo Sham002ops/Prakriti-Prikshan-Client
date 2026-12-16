@@ -1,7 +1,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -14,17 +14,20 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-[#28654D] text-white hover:bg-[#1F503D] border border-transparent',
-  secondary: 'bg-[#E6EFE8] text-[#20332B] hover:bg-[#D5E4D8] border border-[#DCE5DE]',
-  outline: 'bg-white text-[#20332B] hover:bg-[#F7F9F6] border border-[#DCE5DE]',
-  ghost: 'bg-transparent text-[#20332B] hover:bg-[#E6EFE8]/60 border border-transparent',
-  danger: 'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-transparent',
+  primary: 'bg-[#28654D] text-white hover:bg-[#1F503D] border border-transparent shadow-xs',
+  dark: 'dark-charcoal-gradient dark-charcoal-gradient-hover text-white border border-white/15',
+  secondary:
+    'bg-white/85 text-[#202E35] hover:bg-white border border-white/80 shadow-[0_2px_8px_rgba(32,46,53,0.06)]',
+  outline:
+    'bg-white/75 text-[#202E35] hover:bg-white/95 border border-white/80 shadow-[0_2px_6px_rgba(32,46,53,0.04)]',
+  ghost: 'bg-transparent text-[#202E35] hover:bg-white/60 border border-transparent',
+  danger: 'bg-[#EF6464] text-white hover:bg-[#DC4E4E] border border-transparent shadow-xs',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-sm rounded-lg',
-  md: 'h-10 px-4 text-sm rounded-[10px]',
-  lg: 'h-11 px-5 text-base rounded-[10px]',
+  sm: 'h-9 px-3.5 text-xs rounded-[10px]',
+  md: 'h-10 px-4 text-sm rounded-[12px]',
+  lg: 'h-11 px-5 text-sm rounded-[12px]',
 };
 
 export const Button: React.FC<ButtonProps> = ({
@@ -44,7 +47,7 @@ export const Button: React.FC<ButtonProps> = ({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-medium transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium transition-all cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...props}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : leftIcon}

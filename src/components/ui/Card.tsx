@@ -2,35 +2,44 @@ import React from 'react';
 
 export const Card: React.FC<{
   children: React.ReactNode;
+  variant?: 'glass' | 'strong';
   className?: string;
-}> = ({ children, className = '' }) => (
-  <div className={`bg-white border border-[#DCE5DE] rounded-xl shadow-[0_1px_2px_rgba(32,51,43,0.04)] ${className}`}>
+}> = ({ children, variant = 'glass', className = '' }) => (
+  <div
+    className={`${
+      variant === 'strong' ? 'glass-surface-strong' : 'glass-surface'
+    } ${className}`}
+  >
     {children}
   </div>
 );
+
+export const DashboardCard = Card;
 
 export const CardHeader: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <div className={`px-5 py-4 border-b border-[#DCE5DE] ${className}`}>{children}</div>
+  <div className={`px-6 py-4 border-b border-[#202E35]/8 ${className}`}>{children}</div>
 );
 
 export const CardTitle: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <h3 className={`text-base font-semibold text-[#20332B] ${className}`}>{children}</h3>
+  <h3 className={`text-[15px] font-semibold tracking-tight text-[#202E35] ${className}`}>
+    {children}
+  </h3>
 );
 
 export const CardDescription: React.FC<{
   children: React.ReactNode;
   className?: string;
 }> = ({ children, className = '' }) => (
-  <p className={`mt-1 text-sm text-[#64756B] ${className}`}>{children}</p>
+  <p className={`mt-1 text-xs text-[#627580] ${className}`}>{children}</p>
 );
 
 export const CardContent: React.FC<{
   children: React.ReactNode;
   className?: string;
-}> = ({ children, className = '' }) => <div className={`p-5 ${className}`}>{children}</div>;
+}> = ({ children, className = '' }) => <div className={`p-6 ${className}`}>{children}</div>;

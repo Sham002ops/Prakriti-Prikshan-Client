@@ -216,7 +216,7 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
     render(<App />);
 
     expect(await screen.findByText(/Welcome back, asha/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Start Prakriti Assessment/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Start Assessment/i })).toBeInTheDocument();
   });
 
   it('keeps backward compatibility: /home redirects authenticated USER to /app/assessment', async () => {
@@ -366,8 +366,9 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
     window.history.pushState({}, '', '/doctor/dashboard');
     render(<App />);
     expect(await screen.findByText(/Joshi Ayur Clinic · Verified Ayurvedic Workspace/i)).toBeInTheDocument();
-    expect(screen.getByText('Active Patients')).toBeInTheDocument();
+    expect(screen.getByText('Total Patients')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Add Patient/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/M7\.3|M7\.4|Milestone/i)).not.toBeInTheDocument();
   });
 
   it('allows ADMIN to review and approve pending doctor application in /admin/dashboard', async () => {
@@ -749,10 +750,13 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
       expect(postSpy).toHaveBeenCalledWith('/api/auth/demo', { role: 'patient' })
     );
     expect(
-      await screen.findByText('Demo Mode — You are exploring fictional data.')
+      await screen.findByRole('status', { name: 'Demo Mode — Exploring fictional data' })
     ).toBeInTheDocument();
+    expect(screen.getByText('Demo Mode')).toBeInTheDocument();
     expect(screen.getByText(/Welcome back, Demo Patient/i)).toBeInTheDocument();
-    expect(screen.getByText('Profile status: Complete')).toBeInTheDocument();
+    expect(screen.getByText('Discover your Prakriti')).toBeInTheDocument();
+    expect(screen.queryByText('demo_patient_12345')).not.toBeInTheDocument();
+    expect(screen.queryByText(/M7\.3|M7\.4|Milestone/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Exit Demo' }));
     await waitFor(() =>
@@ -837,8 +841,45 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
       await screen.findByText(/Prana Demo Ayurveda Clinic · Verified Ayurvedic Workspace/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Demo Mode — You are exploring fictional data.')
+      screen.getByRole('status', { name: 'Demo Mode — Exploring fictional data' })
     ).toBeInTheDocument();
+    expect(screen.getByText('Demo Mode')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Edit Details/i })).not.toBeInTheDocument();
+  });
+
+  it('displays Try Patient Demo and Try Doctor Demo on /signup and /doctor/register and launches Patient Demo from /signup', async () => {
+    const demoUser = {
+      id: 'demo-p-signup',
+      username: 'demo_patient_signup',
+      email: 'demo_patient_signup@demo.prakriti.local',
+      role: 'USER' as const,
+      fullName: 'Demo Patient',
+      isDemo: true,
+    };
+
+    const postSpy = vi.spyOn(apiClient, 'post').mockImplementation((async (url: string) => {
+      if (url === '/api/auth/demo') {
+        return { data: { token: 'demo-patient-signup-jwt', user: demoUser } };
+      }
+      return { data: {} };
+    }) as typeof apiClient.post);
+
+    mockMeAndRoutes(demoUser);
+
+    window.history.pushState({}, '', '/doctor/register');
+    const view = render(<App />);
+    expect(screen.getByRole('button', { name: /Try Patient Demo/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Try Doctor Demo/i })).toBeInTheDocument();
+    view.unmount();
+
+    window.history.pushState({}, '', '/signup');
+    render(<App />);
+    expect(screen.getByRole('button', { name: /Try Doctor Demo/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Try Patient Demo/i }));
+
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenCalledWith('/api/auth/demo', { role: 'patient' })
+    );
+    expect(await screen.findByText(/Welcome back, Demo Patient/i)).toBeInTheDocument();
   });
 });

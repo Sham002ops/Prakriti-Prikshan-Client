@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { DemoAccessSection } from '../../components/demo/DemoAccessSection';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { InputField, TextareaField } from '../../components/ui/Input';
@@ -31,6 +32,7 @@ export default function DoctorRegisterPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
@@ -75,7 +77,7 @@ export default function DoctorRegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (loading) return;
+    if (loading || demoBusy) return;
     setFormError('');
     setFormSuccess('');
 
@@ -115,20 +117,20 @@ export default function DoctorRegisterPage() {
     <PublicLayout>
       <div className="max-w-2xl mx-auto px-4 py-10 sm:py-12">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-[#20332B]">Practitioner Registration</h1>
-          <p className="mt-1 text-sm text-[#64756B]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#202E35]">Practitioner Registration</h1>
+          <p className="mt-1 text-sm text-[#627580]">
             New doctor accounts start in Pending status until verified by an administrator
           </p>
         </div>
 
-        <div className="grid grid-cols-2 rounded-xl border border-[#DCE5DE] bg-white p-1 mb-5 max-w-md mx-auto">
+        <div className="grid grid-cols-2 rounded-full border border-[#202E35]/10 bg-white p-1 mb-5 max-w-md mx-auto shadow-[0_2px_8px_rgba(32,48,50,0.03)]">
           <Link
             to="/signup"
-            className="rounded-lg py-2 text-center text-sm font-medium text-[#64756B] hover:text-[#20332B]"
+            className="rounded-full py-2 text-center text-xs font-medium text-[#627580] hover:text-[#202E35]"
           >
             Patient Registration
           </Link>
-          <div className="rounded-lg bg-[#E6EFE8] py-2 text-center text-sm font-semibold text-[#28654D]">
+          <div className="rounded-full dark-charcoal-gradient py-2 text-center text-xs font-semibold text-white">
             Doctor Registration
           </div>
         </div>
@@ -261,12 +263,19 @@ export default function DoctorRegisterPage() {
                 placeholder="Brief clinical background and areas of focus..."
               />
 
-              <Button type="submit" fullWidth size="lg" loading={loading}>
+              <Button type="submit" variant="dark" fullWidth size="lg" loading={loading} disabled={loading || demoBusy}>
                 {loading ? 'Submitting Application...' : 'Submit Practitioner Application'}
               </Button>
             </form>
 
-            <p className="mt-5 pt-4 border-t border-[#DCE5DE] text-center text-sm text-[#64756B]">
+            <DemoAccessSection
+              layout="row"
+              disabled={loading}
+              onError={setFormError}
+              onBusyChange={setDemoBusy}
+            />
+
+            <p className="mt-5 pt-4 border-t border-[#202E35]/10 text-center text-sm text-[#627580]">
               Already registered?{' '}
               <Link to="/login" className="font-medium text-[#28654D] hover:underline">
                 Sign in

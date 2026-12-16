@@ -2,9 +2,7 @@ import React from 'react';
 import {
   Calendar,
   ClipboardCheck,
-  FileBarChart,
   LayoutDashboard,
-  MessageSquareText,
   Repeat,
   Settings,
   Stethoscope,
@@ -15,62 +13,22 @@ import { Badge, BadgeVariant } from '../components/ui/Badge';
 import { AppShell, SidebarNavItem } from './AppShell';
 
 function buildDoctorNavItems(isVerified: boolean): SidebarNavItem[] {
-  const lockBadge = !isVerified ? 'Locked' : undefined;
-  return [
+  const base: SidebarNavItem[] = [
     { label: 'Overview', to: '/doctor/dashboard', icon: <LayoutDashboard className="h-4 w-4" /> },
-    {
-      label: 'Patients',
-      to: isVerified ? '/doctor/patients' : undefined,
-      icon: <Users className="h-4 w-4" />,
-      disabled: !isVerified,
-      badgeText: lockBadge,
-    },
-    {
-      label: 'Consultations',
-      to: isVerified ? '/doctor/consultations' : undefined,
-      icon: <Stethoscope className="h-4 w-4" />,
-      disabled: !isVerified,
-      badgeText: lockBadge,
-    },
-    {
-      label: 'Appointments',
-      to: isVerified ? '/doctor/appointments' : undefined,
-      icon: <Calendar className="h-4 w-4" />,
-      disabled: !isVerified,
-      badgeText: lockBadge,
-    },
-    {
-      label: 'Follow-ups',
-      to: isVerified ? '/doctor/follow-ups' : undefined,
-      icon: <Repeat className="h-4 w-4" />,
-      disabled: !isVerified,
-      badgeText: lockBadge,
-    },
-    {
-      label: 'Assessments',
-      to: isVerified ? '/doctor/assessment' : undefined,
-      icon: <ClipboardCheck className="h-4 w-4" />,
-      disabled: !isVerified,
-      badgeText: isVerified ? 'Proto' : lockBadge,
-    },
-    {
-      label: 'AI Clinical Assistant',
-      icon: <MessageSquareText className="h-4 w-4" />,
-      disabled: true,
-      badgeText: 'M7.4',
-    },
-    {
-      label: 'Reports',
-      icon: <FileBarChart className="h-4 w-4" />,
-      disabled: true,
-      badgeText: 'M7.3',
-    },
-    {
-      label: 'Settings',
-      to: '/doctor/settings',
-      icon: <Settings className="h-4 w-4" />,
-    },
   ];
+
+  if (isVerified) {
+    base.push(
+      { label: 'Patients', to: '/doctor/patients', icon: <Users className="h-4 w-4" /> },
+      { label: 'Consultations', to: '/doctor/consultations', icon: <Stethoscope className="h-4 w-4" /> },
+      { label: 'Appointments', to: '/doctor/appointments', icon: <Calendar className="h-4 w-4" /> },
+      { label: 'Follow-ups', to: '/doctor/follow-ups', icon: <Repeat className="h-4 w-4" /> },
+      { label: 'Assessments', to: '/doctor/assessment', icon: <ClipboardCheck className="h-4 w-4" /> }
+    );
+  }
+
+  base.push({ label: 'Settings', to: '/doctor/settings', icon: <Settings className="h-4 w-4" /> });
+  return base;
 }
 
 function getStatusBadge(status?: DoctorVerificationStatus) {
@@ -82,7 +40,11 @@ function getStatusBadge(status?: DoctorVerificationStatus) {
     SUSPENDED: { variant: 'error', label: 'Account Suspended' },
   };
   const cfg = map[status];
-  return <Badge variant={cfg.variant}>{cfg.label}</Badge>;
+  return (
+    <Badge variant={cfg.variant} dot>
+      {cfg.label}
+    </Badge>
+  );
 }
 
 export const DoctorLayout: React.FC<{

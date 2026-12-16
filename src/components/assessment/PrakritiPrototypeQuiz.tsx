@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -223,9 +223,9 @@ const QUESTIONS: Question[] = [
 ];
 
 const DOSHA_BADGE_CLASSES: Record<Dosha, string> = {
-  Vata: 'bg-[#EBF3F7] border-[#C4DCE8] text-[#2C5D78]',
-  Pitta: 'bg-[#FDF1E8] border-[#F3D1B8] text-[#9A4E22]',
-  Kapha: 'bg-[#EAF4EE] border-[#C1DFCD] text-[#28654D]',
+  Vata: 'bg-[#E8F8FB] border-[#BBE9F0] text-[#177483]',
+  Pitta: 'bg-[#FDF6E2] border-[#F4DF9F] text-[#8F650D]',
+  Kapha: 'bg-[#E8FAF3] border-[#BCECD9] text-[#157350]',
 };
 
 interface PrakritiPrototypeQuizProps {
@@ -256,11 +256,11 @@ export function PrakritiPrototypeQuiz({
   const finished = index >= totalQuestions;
   const answeredCount = Object.keys(answers).length;
   const progress = Math.round((index / totalQuestions) * 100);
+  const currentQ = QUESTIONS[Math.min(index, totalQuestions - 1)];
 
   const selectAnswer = (dosha: Dosha) => {
     if (advancing || finished) return;
-    const q = QUESTIONS[index];
-    setAnswers((prev) => ({ ...prev, [q.id]: dosha }));
+    setAnswers((prev) => ({ ...prev, [currentQ.id]: dosha }));
     setAdvancing(true);
     advanceTimerRef.current = setTimeout(() => {
       setIndex((i) => Math.min(i + 1, totalQuestions));
@@ -271,6 +271,11 @@ export function PrakritiPrototypeQuiz({
   const prev = () => {
     if (advancing || index <= 0) return;
     setIndex((i) => i - 1);
+  };
+
+  const next = () => {
+    if (advancing || finished || !answers[currentQ.id]) return;
+    setIndex((i) => Math.min(i + 1, totalQuestions));
   };
 
   const tallies = useMemo(() => {
@@ -291,7 +296,7 @@ export function PrakritiPrototypeQuiz({
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      <div className="rounded-xl border border-[#F6D7A7] bg-[#FEF5E7] px-4 py-3 text-xs text-[#9A5B13]">
+      <div className="rounded-2xl border border-[#F4DF9F] bg-[#FDF6E2] px-4 py-3 text-xs text-[#8F650D]">
         <strong>Unvalidated Prototype:</strong>{' '}
         {disclaimerNote ||
           'Educational assessment demo only (single dominant-score tally; results are not yet persisted). Not clinically validated and not medical advice.'}
@@ -301,51 +306,52 @@ export function PrakritiPrototypeQuiz({
         <CardContent className="p-6 sm:p-8 space-y-6">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <Badge variant="sage">
-                {QUESTIONS[Math.min(index, totalQuestions - 1)].section}
+              <Badge variant="lavender" dot>
+                {currentQ.section}
               </Badge>
-              <span className="text-xs font-medium text-[#64756B]">
+              <span className="text-xs font-medium text-[#627580] tabular-nums">
                 {finished
                   ? `${answeredCount} of ${totalQuestions} answered`
                   : `${index} of ${totalQuestions} answered`}
               </span>
             </div>
 
-            <div className="w-full bg-[#E6EFE8] rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-[#F0F3F2] rounded-full h-2 overflow-hidden">
               <div
-                className="bg-[#28654D] h-2 transition-all duration-200"
+                className="dark-charcoal-gradient h-2 transition-all duration-200 rounded-full"
                 style={{ width: `${finished ? 100 : progress}%` }}
               />
             </div>
 
-            <p className="text-xs text-[#64756B]">
-              Parameter: {QUESTIONS[Math.min(index, totalQuestions - 1)].parameter}
-            </p>
+            <p className="text-xs text-[#627580]">Parameter: {currentQ.parameter}</p>
           </div>
 
           {!finished ? (
             <div className="space-y-5">
-              <h2 className="text-lg font-semibold text-[#20332B]">
-                {QUESTIONS[index].question}
+              <h2 className="text-lg sm:text-xl font-semibold text-[#202E35] leading-snug">
+                {currentQ.question}
               </h2>
 
               <div className="space-y-3">
-                {QUESTIONS[index].options.map((opt, i) => {
-                  const active = answers[QUESTIONS[index].id] === opt.dosha;
+                {currentQ.options.map((opt, i) => {
+                  const active = answers[currentQ.id] === opt.dosha;
                   return (
                     <button
                       key={i}
                       type="button"
                       disabled={advancing}
                       onClick={() => selectAnswer(opt.dosha)}
-                      className={`w-full rounded-[10px] border px-4 py-3.5 text-left transition-colors text-sm ${
+                      className={`w-full rounded-2xl border px-4 py-3.5 text-left transition-all text-sm flex items-center justify-between gap-3 cursor-pointer ${
                         active
-                          ? 'border-[#28654D] bg-[#E6EFE8] text-[#20332B] font-medium'
-                          : 'border-[#DCE5DE] bg-white text-[#20332B] hover:bg-[#F7F9F6]'
+                          ? 'border-[#203032] bg-[#F0F3F2] text-[#202E35] font-medium shadow-xs'
+                          : 'border-[#202E35]/10 bg-white text-[#202E35] hover:bg-white/60'
                       }`}
                     >
-                      <span>{opt.label}</span>
-                      <span className="ml-2 text-xs text-[#64756B]">({opt.dosha})</span>
+                      <span>
+                        <span>{opt.label}</span>
+                        <span className="ml-2 text-xs text-[#627580]">({opt.dosha})</span>
+                      </span>
+                      {active && <CheckCircle2 className="h-4 w-4 text-[#203032] shrink-0" />}
                     </button>
                   );
                 })}
@@ -361,38 +367,55 @@ export function PrakritiPrototypeQuiz({
                 >
                   Previous
                 </Button>
+                {answers[currentQ.id] && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={next}
+                    disabled={advancing}
+                    rightIcon={<ArrowRight className="h-4 w-4" />}
+                  >
+                    Next
+                  </Button>
+                )}
               </div>
             </div>
           ) : (
             <div className="space-y-6 text-center py-2">
-              <div className="space-y-2">
-                <p className="text-xs uppercase tracking-wider text-[#64756B] font-medium">
+              <div className="space-y-2.5">
+                <p className="text-xs uppercase tracking-wider text-[#627580] font-medium">
                   Prototype Assessment Result
                 </p>
                 <div
-                  className={`inline-flex items-center px-4 py-1.5 rounded-full border text-base font-semibold ${DOSHA_BADGE_CLASSES[result]}`}
+                  className={`inline-flex items-center px-5 py-2 rounded-full border text-base font-semibold ${DOSHA_BADGE_CLASSES[result]}`}
                 >
                   Dominant Prakriti: {result}
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-                <div className="rounded-lg border border-[#C4DCE8] bg-[#EBF3F7] p-3">
-                  <p className="text-xs text-[#2C5D78]">Vata</p>
-                  <p className="text-lg font-semibold text-[#20332B]">{tallies.Vata}</p>
+                <div className="rounded-2xl border border-[#BBE9F0] bg-[#E8F8FB] p-4">
+                  <p className="text-xs font-medium text-[#177483]">Vata</p>
+                  <p className="mt-1 text-2xl font-semibold text-[#202E35] tabular-nums">
+                    {tallies.Vata}
+                  </p>
                 </div>
-                <div className="rounded-lg border border-[#F3D1B8] bg-[#FDF1E8] p-3">
-                  <p className="text-xs text-[#9A4E22]">Pitta</p>
-                  <p className="text-lg font-semibold text-[#20332B]">{tallies.Pitta}</p>
+                <div className="rounded-2xl border border-[#F4DF9F] bg-[#FDF6E2] p-4">
+                  <p className="text-xs font-medium text-[#8F650D]">Pitta</p>
+                  <p className="mt-1 text-2xl font-semibold text-[#202E35] tabular-nums">
+                    {tallies.Pitta}
+                  </p>
                 </div>
-                <div className="rounded-lg border border-[#C1DFCD] bg-[#EAF4EE] p-3">
-                  <p className="text-xs text-[#28654D]">Kapha</p>
-                  <p className="text-lg font-semibold text-[#20332B]">{tallies.Kapha}</p>
+                <div className="rounded-2xl border border-[#BCECD9] bg-[#E8FAF3] p-4">
+                  <p className="text-xs font-medium text-[#157350]">Kapha</p>
+                  <p className="mt-1 text-2xl font-semibold text-[#202E35] tabular-nums">
+                    {tallies.Kapha}
+                  </p>
                 </div>
               </div>
 
-              <p className="text-sm text-[#64756B] max-w-lg mx-auto">
-                This prototype tally indicates the highest raw option count across the 18 legacy prompts. Not persisted as a clinical record.
+              <p className="text-sm text-[#627580] max-w-lg mx-auto">
+                This prototype tally indicates your highest raw option count across the 18 prompts. Not saved as a clinical record.
               </p>
 
               <div className="flex flex-wrap justify-center gap-3">
@@ -407,7 +430,9 @@ export function PrakritiPrototypeQuiz({
                   Retake
                 </Button>
                 <Link to={ctaTo}>
-                  <Button leftIcon={ctaIcon}>{ctaLabel}</Button>
+                  <Button variant="dark" leftIcon={ctaIcon}>
+                    {ctaLabel}
+                  </Button>
                 </Link>
               </div>
             </div>

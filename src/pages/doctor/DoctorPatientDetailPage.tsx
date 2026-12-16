@@ -20,6 +20,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
 import { InputField, TextareaField } from '../../components/ui/Input';
+import { PatientAvatar } from '../../components/ui/PatientAvatar';
 import { EmptyState, ErrorState, PageLoader } from '../../components/ui/States';
 import { useAuth } from '../../context/AuthContext';
 import { DoctorLayout } from '../../layouts/DoctorLayout';
@@ -61,13 +62,11 @@ export default function DoctorPatientDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
 
-  // Clinical / Vikriti note composer
   const [noteType, setNoteType] = useState<ClinicalNoteType>('VIKRITI');
   const [noteContent, setNoteContent] = useState('');
   const [noteSaving, setNoteSaving] = useState(false);
   const [noteFeedback, setNoteFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Explicit consent linking state
   const [linkUsername, setLinkUsername] = useState('');
   const [linkNotes, setLinkNotes] = useState('');
   const [consentConfirmed, setConsentConfirmed] = useState(false);
@@ -91,7 +90,7 @@ export default function DoctorPatientDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    loadDetail();
+    void loadDetail();
   }, [loadDetail]);
 
   const handleAddNote = async (e: React.FormEvent, forcedType?: ClinicalNoteType) => {
@@ -196,7 +195,7 @@ export default function DoctorPatientDetailPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/doctor/patients"
-              className="inline-flex items-center gap-1.5 text-sm text-[#28654D] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#28654D] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               All Patients
@@ -210,7 +209,7 @@ export default function DoctorPatientDetailPage() {
                   </Button>
                 </Link>
                 <Link to={`/doctor/consultations/new?patientId=${patient.id}`}>
-                  <Button size="sm" leftIcon={<Stethoscope className="h-3.5 w-3.5" />}>
+                  <Button size="sm" variant="dark" leftIcon={<Stethoscope className="h-3.5 w-3.5" />}>
                     New Consultation
                   </Button>
                 </Link>
@@ -229,44 +228,65 @@ export default function DoctorPatientDetailPage() {
             <ErrorState message={error || 'Patient not found.'} onRetry={loadDetail} />
           ) : (
             <>
-              {/* Header summary */}
+              {/* Premium Patient Header */}
               <Card>
-                <CardContent className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h2 className="text-lg font-semibold text-[#20332B]">{patient.fullName}</h2>
-                      <Badge variant={patient.status === 'ACTIVE' ? 'success' : 'neutral'}>
-                        {patient.status}
-                      </Badge>
-                      {patient.linkedUser && (
-                        <Badge variant="info">Linked Account: {patient.linkedUser.username}</Badge>
-                      )}
+                <CardContent className="p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <PatientAvatar name={patient.fullName} size="lg" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <h2 className="text-xl font-semibold text-[#202E35]">{patient.fullName}</h2>
+                        <Badge variant={patient.status === 'ACTIVE' ? 'success' : 'neutral'} dot>
+                          {patient.status}
+                        </Badge>
+                        {patient.linkedUser && (
+                          <Badge variant="info" dot>
+                            Linked Account: {patient.linkedUser.username}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#627580] mt-1">
+                        {[
+                          patient.age != null ? `${patient.age} yrs` : null,
+                          patient.gender || null,
+                          patient.contactNumber || null,
+                          patient.email || null,
+                          patient.occupation || null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ') || 'No optional demographics recorded'}
+                      </p>
                     </div>
-                    <p className="text-xs text-[#64756B] mt-1">
-                      {[
-                        patient.age != null ? `${patient.age} yrs` : null,
-                        patient.gender || null,
-                        patient.contactNumber || null,
-                        patient.email || null,
-                        patient.occupation || null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ') || 'No optional demographics recorded'}
-                    </p>
                   </div>
-                  <div className="text-xs text-[#64756B] sm:text-right">
-                    <div>Registered: {formatShortDate(patient.createdAt)}</div>
-                    <div>
-                      Consultations: {patient.consultations.length} · Follow-ups:{' '}
-                      {patient.followUps.length}
+                  <div className="flex gap-4 sm:text-right text-xs text-[#627580] shrink-0">
+                    <div className="rounded-2xl bg-white/60 px-3.5 py-2 text-center">
+                      <p className="text-[11px] text-[#627580]">Consultations</p>
+                      <p className="text-base font-semibold text-[#202E35] tabular-nums">
+                        {patient.consultations.length}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-white/60 px-3.5 py-2 text-center">
+                      <p className="text-[11px] text-[#627580]">Follow-ups</p>
+                      <p className="text-base font-semibold text-[#202E35] tabular-nums">
+                        {patient.followUps.length}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-white/60 px-3.5 py-2 text-center">
+                      <p className="text-[11px] text-[#627580]">Registered</p>
+                      <p className="text-xs font-semibold text-[#202E35] mt-1">
+                        {formatShortDate(patient.createdAt)}
+                      </p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Tab Navigation */}
-              <div className="border-b border-[#DCE5DE] overflow-x-auto">
-                <nav aria-label="Patient profile sections" className="flex gap-1 min-w-max pb-px">
+              {/* Modern Pill Tab Navigation */}
+              <div className="overflow-x-auto pb-1">
+                <nav
+                  aria-label="Patient profile sections"
+                  className="inline-flex gap-1 rounded-full bg-white border border-[#202E35]/10 p-1 min-w-max shadow-[0_2px_8px_rgba(32,48,50,0.03)]"
+                >
                   {TABS.map((tab) => {
                     const active = activeTab === tab.id;
                     return (
@@ -279,10 +299,10 @@ export default function DoctorPatientDetailPage() {
                           if (tab.id === 'vikriti') setNoteType('VIKRITI');
                           if (tab.id === 'notes' && noteType === 'VIKRITI') setNoteType('GENERAL');
                         }}
-                        className={`px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                           active
-                            ? 'border-[#28654D] text-[#28654D]'
-                            : 'border-transparent text-[#64756B] hover:text-[#20332B]'
+                            ? 'dark-charcoal-gradient text-white'
+                            : 'text-[#627580] hover:text-[#202E35] hover:bg-white/60'
                         }`}
                       >
                         {tab.label}
@@ -294,7 +314,7 @@ export default function DoctorPatientDetailPage() {
 
               {/* Tab Panels */}
               {activeTab === 'overview' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                   <Card className="lg:col-span-2">
                     <CardHeader>
                       <CardTitle>Demographics &amp; General Notes</CardTitle>
@@ -302,45 +322,44 @@ export default function DoctorPatientDetailPage() {
                     <CardContent className="space-y-4">
                       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div>
-                          <dt className="text-xs text-[#64756B]">Full Name</dt>
-                          <dd className="font-medium text-[#20332B]">{patient.fullName}</dd>
+                          <dt className="text-xs text-[#627580]">Full Name</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.fullName}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#64756B]">Age / DOB</dt>
-                          <dd className="font-medium text-[#20332B]">
+                          <dt className="text-xs text-[#627580]">Age / DOB</dt>
+                          <dd className="font-medium text-[#202E35]">
                             {patient.age != null ? `${patient.age} years` : '—'}
                             {patient.dateOfBirth ? ` (${formatShortDate(patient.dateOfBirth)})` : ''}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#64756B]">Gender</dt>
-                          <dd className="font-medium text-[#20332B]">{patient.gender || '—'}</dd>
+                          <dt className="text-xs text-[#627580]">Gender</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.gender || '—'}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#64756B]">Contact Number</dt>
-                          <dd className="font-medium text-[#20332B]">
+                          <dt className="text-xs text-[#627580]">Contact Number</dt>
+                          <dd className="font-medium text-[#202E35]">
                             {patient.contactNumber || '—'}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#64756B]">Email</dt>
-                          <dd className="font-medium text-[#20332B]">{patient.email || '—'}</dd>
+                          <dt className="text-xs text-[#627580]">Email</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.email || '—'}</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#64756B]">Occupation</dt>
-                          <dd className="font-medium text-[#20332B]">{patient.occupation || '—'}</dd>
+                          <dt className="text-xs text-[#627580]">Occupation</dt>
+                          <dd className="font-medium text-[#202E35]">{patient.occupation || '—'}</dd>
                         </div>
                       </dl>
                       <div>
-                        <p className="text-xs text-[#64756B] mb-1">General Practitioner Notes</p>
-                        <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F9F6] p-3 text-sm text-[#20332B] whitespace-pre-wrap">
+                        <p className="text-xs text-[#627580] mb-1.5">General Practitioner Notes</p>
+                        <div className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-4 text-sm text-[#202E35] whitespace-pre-wrap">
                           {patient.generalNotes || 'No general notes recorded yet.'}
                         </div>
                       </div>
                     </CardContent>
                   </Card>
 
-                  {/* Explicit Consent-Based Account Linking */}
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -354,10 +373,10 @@ export default function DoctorPatientDetailPage() {
                     <CardContent className="space-y-4">
                       {consentFeedback && (
                         <div
-                          className={`rounded-lg border px-3 py-2 text-xs ${
+                          className={`rounded-xl border px-3 py-2 text-xs ${
                             consentFeedback.type === 'ok'
-                              ? 'border-[#BBE0CB] bg-[#EAF5EF] text-[#1E6B47]'
-                              : 'border-[#F5BDBD] bg-[#FDECEC] text-[#991B1B]'
+                              ? 'border-[#BCECD9] bg-[#E8FAF3] text-[#157350]'
+                              : 'border-[#F7CACA] bg-[#FDECEC] text-[#B53434]'
                           }`}
                         >
                           {consentFeedback.text}
@@ -366,11 +385,11 @@ export default function DoctorPatientDetailPage() {
 
                       {patient.linkedUser ? (
                         <div className="space-y-3">
-                          <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F9F6] p-3 text-xs space-y-1">
-                            <p className="font-semibold text-[#20332B]">
+                          <div className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-3.5 text-xs space-y-1">
+                            <p className="font-semibold text-[#202E35]">
                               Linked to: {patient.linkedUser.username}
                             </p>
-                            <p className="text-[#64756B]">{patient.linkedUser.email}</p>
+                            <p className="text-[#627580]">{patient.linkedUser.email}</p>
                           </div>
                           {!user?.isDemo && (
                             <Button
@@ -386,7 +405,7 @@ export default function DoctorPatientDetailPage() {
                           )}
                         </div>
                       ) : user?.isDemo ? (
-                        <div className="rounded-lg border border-[#DCE5DE] bg-[#F7F9F6] p-3 text-xs text-[#4A5C52]">
+                        <div className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-3.5 text-xs text-[#627580]">
                           Patient account linking is disabled in Demo Mode so real user accounts remain isolated.
                         </div>
                       ) : (
@@ -403,12 +422,12 @@ export default function DoctorPatientDetailPage() {
                             onChange={(e) => setLinkNotes(e.target.value)}
                             placeholder="In-clinic consent recorded"
                           />
-                          <label className="flex items-start gap-2 text-xs text-[#4A5C52] cursor-pointer">
+                          <label className="flex items-start gap-2 text-xs text-[#627580] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={consentConfirmed}
                               onChange={(e) => setConsentConfirmed(e.target.checked)}
-                              className="mt-0.5 rounded border-[#DCE5DE] text-[#28654D]"
+                              className="mt-0.5 rounded border-[#202E35]/10 text-[#28654D]"
                             />
                             <span>
                               I confirm explicit patient consent was obtained to link this user account.
@@ -432,17 +451,17 @@ export default function DoctorPatientDetailPage() {
                       Prakriti Constitution Assessments
                     </CardTitle>
                     <CardDescription>
-                      Persistent, versioned Prakriti assessments and detailed reports arrive in Milestone 7.3.
+                      Educational constitution reference for practitioner-guided sessions.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <EmptyState
                       icon={<ClipboardCheck className="h-5 w-5" />}
                       title="No saved Prakriti assessments yet"
-                      description="Structured multi-version Prakriti scoring and mixed-Dosha reports will persist here in Milestone 7.3. Meanwhile, you can explore the unvalidated 18-question prototype."
+                      description="Persistent clinical Prakriti assessment storage is not yet enabled on patient profiles. You can walk through the 18-question reference questionnaire live during a consultation."
                       action={
                         <Link to="/doctor/assessment">
-                          <Button variant="outline">Open Unvalidated Prototype</Button>
+                          <Button variant="outline">Open Reference Questionnaire</Button>
                         </Link>
                       }
                     />
@@ -451,22 +470,22 @@ export default function DoctorPatientDetailPage() {
               )}
 
               {activeTab === 'vikriti' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                   <Card>
                     <CardHeader>
                       <CardTitle>Record Vikriti Observation</CardTitle>
                       <CardDescription>
-                        Practitioner-entered clinical observations only (no unvalidated auto-classification).
+                        Practitioner-entered clinical observations only.
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
                       <form onSubmit={(e) => handleAddNote(e, 'VIKRITI')} className="space-y-3">
                         {noteFeedback && (
                           <div
-                            className={`rounded-lg border px-3 py-2 text-xs ${
+                            className={`rounded-xl border px-3 py-2 text-xs ${
                               noteFeedback.type === 'ok'
-                                ? 'border-[#BBE0CB] bg-[#EAF5EF] text-[#1E6B47]'
-                                : 'border-[#F5BDBD] bg-[#FDECEC] text-[#991B1B]'
+                                ? 'border-[#BCECD9] bg-[#E8FAF3] text-[#157350]'
+                                : 'border-[#F7CACA] bg-[#FDECEC] text-[#B53434]'
                             }`}
                           >
                             {noteFeedback.text}
@@ -497,15 +516,15 @@ export default function DoctorPatientDetailPage() {
                           {vikritiNotes.map((n) => (
                             <div
                               key={n.id}
-                              className="rounded-lg border border-[#DCE5DE] bg-[#F7F9F6] p-4 space-y-1.5"
+                              className="rounded-2xl border border-[#202E35]/10 bg-white/60 p-4 space-y-1.5"
                             >
-                              <div className="flex items-center justify-between text-xs text-[#64756B]">
-                                <span className="font-medium text-[#20332B]">
+                              <div className="flex items-center justify-between text-xs text-[#627580]">
+                                <span className="font-medium text-[#202E35]">
                                   {n.authorDoctor?.fullName || 'Practitioner'}
                                 </span>
                                 <span>{formatDateTime(n.createdAt)}</span>
                               </div>
-                              <p className="text-sm text-[#20332B] whitespace-pre-wrap">{n.content}</p>
+                              <p className="text-sm text-[#202E35] whitespace-pre-wrap">{n.content}</p>
                             </div>
                           ))}
                         </div>
@@ -534,22 +553,28 @@ export default function DoctorPatientDetailPage() {
                   </CardHeader>
                   <CardContent>
                     {patient.consultations.length > 0 ? (
-                      <div className="divide-y divide-[#DCE5DE]">
+                      <div className="divide-y divide-[#E5E9E7]">
                         {patient.consultations.map((c) => (
-                          <div key={c.id} className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-4">
+                          <div
+                            key={c.id}
+                            className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-4"
+                          >
                             <div className="space-y-1 min-w-0">
                               <div className="flex items-center gap-2">
                                 <Link
                                   to={`/doctor/consultations/${c.id}`}
-                                  className="text-sm font-medium text-[#20332B] hover:text-[#28654D]"
+                                  className="text-sm font-medium text-[#202E35] hover:text-[#28654D]"
                                 >
                                   {formatShortDate(c.consultationDate)}
                                 </Link>
-                                <Badge variant={c.status === 'COMPLETED' ? 'success' : 'neutral'}>
+                                <Badge
+                                  variant={c.status === 'COMPLETED' ? 'success' : 'neutral'}
+                                  dot
+                                >
                                   {c.status}
                                 </Badge>
                               </div>
-                              <p className="text-sm text-[#4A5C52]">{c.chiefComplaints}</p>
+                              <p className="text-sm text-[#627580]">{c.chiefComplaints}</p>
                             </div>
                             <Link to={`/doctor/consultations/${c.id}`}>
                               <Button size="sm" variant="outline">
@@ -576,7 +601,7 @@ export default function DoctorPatientDetailPage() {
               )}
 
               {activeTab === 'notes' && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                   <Card>
                     <CardHeader>
                       <CardTitle>Add Clinical Note</CardTitle>
@@ -585,24 +610,27 @@ export default function DoctorPatientDetailPage() {
                       <form onSubmit={(e) => handleAddNote(e)} className="space-y-3">
                         {noteFeedback && (
                           <div
-                            className={`rounded-lg border px-3 py-2 text-xs ${
+                            className={`rounded-xl border px-3 py-2 text-xs ${
                               noteFeedback.type === 'ok'
-                                ? 'border-[#BBE0CB] bg-[#EAF5EF] text-[#1E6B47]'
-                                : 'border-[#F5BDBD] bg-[#FDECEC] text-[#991B1B]'
+                                ? 'border-[#BCECD9] bg-[#E8FAF3] text-[#157350]'
+                                : 'border-[#F7CACA] bg-[#FDECEC] text-[#B53434]'
                             }`}
                           >
                             {noteFeedback.text}
                           </div>
                         )}
                         <div className="space-y-1.5">
-                          <label htmlFor="note-type-select" className="block text-sm font-medium text-[#20332B]">
+                          <label
+                            htmlFor="note-type-select"
+                            className="block text-[13px] font-medium text-[#202E35]"
+                          >
                             Note Category
                           </label>
                           <select
                             id="note-type-select"
                             value={noteType}
                             onChange={(e) => setNoteType(e.target.value as ClinicalNoteType)}
-                            className="w-full h-[42px] rounded-[10px] border border-[#DCE5DE] bg-white px-3 text-sm text-[#20332B]"
+                            className="w-full h-[42px] rounded-[12px] border border-[#202E35]/10 bg-white px-3 text-sm text-[#202E35]"
                           >
                             <option value="GENERAL">General</option>
                             <option value="EXAMINATION">Examination</option>
@@ -632,16 +660,16 @@ export default function DoctorPatientDetailPage() {
                       {patient.clinicalNotes.length > 0 ? (
                         <div className="space-y-3">
                           {patient.clinicalNotes.map((n) => (
-                            <div key={n.id} className="rounded-lg border border-[#DCE5DE] p-4 space-y-1.5">
+                            <div key={n.id} className="rounded-2xl border border-[#202E35]/10 p-4 space-y-1.5">
                               <div className="flex items-center justify-between gap-2">
-                                <Badge variant={n.noteType === 'VIKRITI' ? 'info' : 'sage'}>
+                                <Badge variant={n.noteType === 'VIKRITI' ? 'info' : 'lavender'} dot>
                                   {n.noteType}
                                 </Badge>
-                                <span className="text-xs text-[#64756B]">
+                                <span className="text-xs text-[#627580]">
                                   {n.authorDoctor?.fullName || 'Practitioner'} · {formatDateTime(n.createdAt)}
                                 </span>
                               </div>
-                              <p className="text-sm text-[#20332B] whitespace-pre-wrap">{n.content}</p>
+                              <p className="text-sm text-[#202E35] whitespace-pre-wrap">{n.content}</p>
                             </div>
                           ))}
                         </div>
@@ -660,25 +688,35 @@ export default function DoctorPatientDetailPage() {
               {activeTab === 'appointments' && (
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between gap-2">
-                    <div>
-                      <CardTitle>Appointments</CardTitle>
-                    </div>
+                    <CardTitle>Appointments</CardTitle>
                     <Link to={`/doctor/appointments?new=1&patientId=${patient.id}`}>
                       <Button size="sm">Schedule Appointment</Button>
                     </Link>
                   </CardHeader>
                   <CardContent>
                     {patient.appointments.length > 0 ? (
-                      <div className="divide-y divide-[#DCE5DE]">
+                      <div className="divide-y divide-[#E5E9E7]">
                         {patient.appointments.map((a) => (
-                          <div key={a.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                          <div
+                            key={a.id}
+                            className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                          >
                             <div>
-                              <p className="text-sm font-medium text-[#20332B]">{a.reason}</p>
-                              <p className="text-xs text-[#64756B]">
+                              <p className="text-sm font-medium text-[#202E35]">{a.reason}</p>
+                              <p className="text-xs text-[#627580]">
                                 {formatDateTime(a.scheduledAt)} · {a.durationMinutes} min
                               </p>
                             </div>
-                            <Badge variant={a.status === 'COMPLETED' ? 'success' : a.status === 'CANCELLED' ? 'neutral' : 'sage'}>
+                            <Badge
+                              variant={
+                                a.status === 'COMPLETED'
+                                  ? 'success'
+                                  : a.status === 'CANCELLED'
+                                  ? 'error'
+                                  : 'info'
+                              }
+                              dot
+                            >
                               {a.status}
                             </Badge>
                           </div>
@@ -688,7 +726,7 @@ export default function DoctorPatientDetailPage() {
                       <EmptyState
                         icon={<Calendar className="h-5 w-5" />}
                         title="No appointments scheduled"
-                        description="Schedule an appointment for this patient from the Appointments tab."
+                        description="Schedule an appointment for this patient from the Appointments page."
                         action={
                           <Link to={`/doctor/appointments?new=1&patientId=${patient.id}`}>
                             <Button size="sm">Schedule Appointment</Button>
@@ -703,23 +741,33 @@ export default function DoctorPatientDetailPage() {
               {activeTab === 'followups' && (
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between gap-2">
-                    <div>
-                      <CardTitle>Follow-ups</CardTitle>
-                    </div>
+                    <CardTitle>Follow-ups</CardTitle>
                     <Link to={`/doctor/follow-ups?new=1&patientId=${patient.id}`}>
                       <Button size="sm">Create Follow-up</Button>
                     </Link>
                   </CardHeader>
                   <CardContent>
                     {patient.followUps.length > 0 ? (
-                      <div className="divide-y divide-[#DCE5DE]">
+                      <div className="divide-y divide-[#E5E9E7]">
                         {patient.followUps.map((f) => (
-                          <div key={f.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                          <div
+                            key={f.id}
+                            className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                          >
                             <div>
-                              <p className="text-sm font-medium text-[#20332B]">{f.instructions}</p>
-                              <p className="text-xs text-[#64756B]">Due {formatShortDate(f.dueDate)}</p>
+                              <p className="text-sm font-medium text-[#202E35]">{f.instructions}</p>
+                              <p className="text-xs text-[#627580]">Due {formatShortDate(f.dueDate)}</p>
                             </div>
-                            <Badge variant={f.status === 'COMPLETED' ? 'success' : f.status === 'CANCELLED' ? 'neutral' : 'warning'}>
+                            <Badge
+                              variant={
+                                f.status === 'COMPLETED'
+                                  ? 'success'
+                                  : f.status === 'CANCELLED'
+                                  ? 'neutral'
+                                  : 'warning'
+                              }
+                              dot
+                            >
                               {f.status}
                             </Badge>
                           </div>
@@ -749,14 +797,14 @@ export default function DoctorPatientDetailPage() {
                       Patient Documents
                     </CardTitle>
                     <CardDescription>
-                      Private clinical document storage is isolated from the shared Ayurvedic RAG knowledge base.
+                      Private clinical document storage is isolated from the shared educational knowledge base.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <EmptyState
                       icon={<FolderLock className="h-5 w-5" />}
                       title="Private Document Storage Not Configured"
-                      description="Patient file uploads require a configured private Supabase Storage bucket (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the backend) and are deferred per Milestone 7.2 setup requirements."
+                      description="Patient file uploads require a configured private cloud storage bucket on the backend server."
                     />
                   </CardContent>
                 </Card>
@@ -770,16 +818,20 @@ export default function DoctorPatientDetailPage() {
                   </CardHeader>
                   <CardContent>
                     {data.timeline && data.timeline.length > 0 ? (
-                      <ol className="space-y-4">
+                      <ol className="relative space-y-4 before:absolute before:left-[6px] before:top-2 before:bottom-2 before:w-px before:bg-[#E5E9E7]">
                         {data.timeline.map((event) => (
-                          <li key={event.id} className="border-l-2 border-[#DCE5DE] pl-4 py-0.5">
+                          <li key={event.id} className="relative pl-6">
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-1.5 h-3 w-3 rounded-full bg-[#24C78E] ring-4 ring-white"
+                            />
                             <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span className="text-sm font-medium text-[#20332B]">{event.title}</span>
-                              <span className="text-xs text-[#64756B]">
+                              <span className="text-sm font-medium text-[#202E35]">{event.title}</span>
+                              <span className="text-xs text-[#627580]">
                                 {formatDateTime(event.timestamp)}
                               </span>
                             </div>
-                            <p className="text-xs text-[#4A5C52] mt-0.5">{event.detail}</p>
+                            <p className="text-xs text-[#627580] mt-0.5">{event.detail}</p>
                           </li>
                         ))}
                       </ol>
