@@ -344,13 +344,18 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
           return {
             data: {
               metrics: {
-                authorizedPatients: 0,
-                appointmentsToday: 0,
-                completedAssessments: 0,
-                pendingAssessments: 0,
-                upcomingFollowUps: 0,
+                authorizedPatients: 2,
+                appointmentsToday: 1,
+                upcomingAppointments: 3,
+                completedConsultations: 4,
+                pendingFollowUps: 1,
+                overdueFollowUps: 0,
               },
               clinic: { id: 'c-1', name: 'Joshi Ayur Clinic', createdAt: '2026-12-16T00:00:00.000Z' },
+              recentPatients: [],
+              recentConsultations: [],
+              upcomingAppointmentsList: [],
+              followUpAlerts: [],
             },
           };
         }
@@ -360,8 +365,9 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
 
     window.history.pushState({}, '', '/doctor/dashboard');
     render(<App />);
-    expect(await screen.findByText(/Joshi Ayur Clinic/i)).toBeInTheDocument();
-    expect(screen.getByText(/Clinical modules scheduled for Milestone 7.2/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Joshi Ayur Clinic · Verified Ayurvedic Workspace/i)).toBeInTheDocument();
+    expect(screen.getByText('Active Patients')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Add Patient/i }).length).toBeGreaterThanOrEqual(1);
   });
 
   it('allows ADMIN to review and approve pending doctor application in /admin/dashboard', async () => {
@@ -506,5 +512,203 @@ describe('Prakriti AI Milestone 7.1 Client', () => {
     });
 
     expect(await screen.findByText('Warm foods help calm Vata.')).toBeInTheDocument();
+  });
+
+  it('supports patient search and archive confirmation workflow in DoctorPatientsPage', async () => {
+    localStorage.setItem('token', 'doc-token');
+    localStorage.setItem(
+      'user',
+      JSON.stringify({
+        id: 'd-3',
+        username: 'dr_verified',
+        role: 'DOCTOR',
+        doctorVerificationStatus: 'VERIFIED',
+      })
+    );
+
+    let archived = false;
+    mockMeAndRoutes(
+      {
+        id: 'd-3',
+        username: 'dr_verified',
+        role: 'DOCTOR',
+        doctorVerificationStatus: 'VERIFIED',
+      },
+      (url, cfg) => {
+        if (url === '/api/patients') {
+          const status = (cfg as { params?: { status?: string } })?.params?.status;
+          const activeList = archived
+            ? []
+            : [
+                {
+                  id: 'pat-1',
+                  fullName: 'Rohan Deshmukh',
+                  age: 34,
+                  gender: 'Male',
+                  contactNumber: '+91-98000-00001',
+                  status: 'ACTIVE',
+                  createdAt: '2026-12-16T00:00:00.000Z',
+                  updatedAt: '2026-12-16T00:00:00.000Z',
+                },
+              ];
+          return {
+            data: {
+              items: status === 'archived' ? [] : activeList,
+              pagination: { page: 1, limit: 12, total: activeList.length, totalPages: 1 },
+            },
+          };
+        }
+        return undefined;
+      }
+    );
+    const deleteSpy = vi.spyOn(apiClient, 'delete').mockImplementation((async () => {
+      archived = true;
+      return { data: { message: 'Patient record archived.' } };
+    }) as typeof apiClient.delete);
+
+    window.history.pushState({}, '', '/doctor/patients');
+    render(<App />);
+
+    expect(await screen.findByText('Rohan Deshmukh')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Archive Rohan Deshmukh/i }));
+    expect(
+      await screen.findByText(/Historical notes and consultations are preserved/i)
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Archive/i }));
+
+    await waitFor(() => expect(deleteSpy).toHaveBeenCalledWith('/api/patients/pat-1'));
+    expect(await screen.findByText(/No patient records yet/i)).toBeInTheDocument();
+  });
+
+  it('enforces explicit consent confirmation before linking accounts and records Vikriti observations in DoctorPatientDetailPage', async () => {
+    localStorage.setItem('token', 'doc-token');
+    localStorage.setItem(
+      'user',
+      JSON.stringify({
+        id: 'd-3',
+        username: 'dr_verified',
+        role: 'DOCTOR',
+        doctorVerificationStatus: 'VERIFIED',
+      })
+    );
+
+    const vikritiNotes: Array<{
+      id: string;
+      patientProfileId: string;
+      noteType: string;
+      content: string;
+      createdAt: string;
+      updatedAt: string;
+      authorDoctor: { id: string; fullName: string };
+    }> = [];
+
+    mockMeAndRoutes(
+      {
+        id: 'd-3',
+        username: 'dr_verified',
+        role: 'DOCTOR',
+        doctorVerificationStatus: 'VERIFIED',
+      },
+      (url) => {
+        if (url === '/api/patients/pat-1') {
+          return {
+            data: {
+              patient: {
+                id: 'pat-1',
+                fullName: 'Meera Nair',
+                age: 29,
+                gender: 'Female',
+                status: 'ACTIVE',
+                createdAt: '2026-12-16T00:00:00.000Z',
+                updatedAt: '2026-12-16T00:00:00.000Z',
+                consents: [],
+                consultations: [],
+                clinicalNotes: [...vikritiNotes],
+                appointments: [],
+                followUps: [],
+              },
+              timeline: [],
+            },
+          };
+        }
+        return undefined;
+      }
+    );
+
+    const postSpy = vi.spyOn(apiClient, 'post').mockImplementation((async (url: string, body: unknown) => {
+      if (url === '/api/patients/pat-1/notes') {
+        vikritiNotes.push({
+          id: 'note-1',
+          patientProfileId: 'pat-1',
+          noteType: 'VIKRITI',
+          content: (body as { content: string }).content,
+          createdAt: '2026-12-16T09:00:00.000Z',
+          updatedAt: '2026-12-16T09:00:00.000Z',
+          authorDoctor: { id: 'dp-3', fullName: 'Dr. Suman Joshi' },
+        });
+        return { data: { note: vikritiNotes[0] } };
+      }
+      return { data: {} };
+    }) as typeof apiClient.post);
+
+    window.history.pushState({}, '', '/doctor/patients/pat-1');
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Meera Nair' })).toBeInTheDocument();
+
+    // Consent link requires checkbox confirmation
+    fireEvent.change(screen.getByLabelText(/Registered Patient Username/i), {
+      target: { value: 'meera_user' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Record Consent & Link/i }));
+    expect(
+      await screen.findByText(/Confirm explicit patient consent before linking accounts/i)
+    ).toBeInTheDocument();
+    expect(postSpy).not.toHaveBeenCalled();
+
+    // Switch to Vikriti Observations tab and record practitioner observation
+    fireEvent.click(screen.getByRole('button', { name: 'Vikriti Observations' }));
+    fireEvent.change(screen.getByLabelText(/Vikriti Observation/i), {
+      target: { value: 'Observed Mandagni tendency with seasonal dry skin.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save Vikriti Note/i }));
+
+    await waitFor(() =>
+      expect(postSpy).toHaveBeenCalledWith('/api/patients/pat-1/notes', {
+        noteType: 'VIKRITI',
+        content: 'Observed Mandagni tendency with seasonal dry skin.',
+      })
+    );
+    expect(
+      await screen.findByText(/Observed Mandagni tendency with seasonal dry skin\./i)
+    ).toBeInTheDocument();
+
+    // Verify Documents tab states private storage deferral notice
+    fireEvent.click(screen.getByRole('button', { name: 'Documents' }));
+    expect(await screen.findByText(/Private Document Storage Not Configured/i)).toBeInTheDocument();
+  });
+
+  it('prevents pending doctors from accessing clinical patient workspace UI', async () => {
+    localStorage.setItem('token', 'doc-token');
+    localStorage.setItem(
+      'user',
+      JSON.stringify({
+        id: 'd-1',
+        username: 'dr_pending',
+        role: 'DOCTOR',
+        doctorVerificationStatus: 'PENDING',
+      })
+    );
+    mockMeAndRoutes({
+      id: 'd-1',
+      username: 'dr_pending',
+      role: 'DOCTOR',
+      doctorVerificationStatus: 'PENDING',
+    });
+
+    window.history.pushState({}, '', '/doctor/patients');
+    render(<App />);
+
+    expect(await screen.findByText(/Verified Practitioner Access Required/i)).toBeInTheDocument();
   });
 });
