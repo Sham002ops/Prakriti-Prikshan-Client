@@ -21,7 +21,7 @@ export function getWebSocketUrl(ticket: string): string {
 
 export const apiClient = axios.create({
   baseURL: BACKEND_URL || undefined,
-  timeout: 20_000,
+  timeout: 45_000,
   headers: {
     'Content-Type': 'application/json',
   },

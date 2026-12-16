@@ -1,19 +1,16 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { apiClient, extractApiErrorMessage, getWebSocketUrl, isBackendConfigured } from '../Config';
-import { useAuth } from '../context/AuthContext';
-import { UserMessage } from './UserMessage';
-import { ProcessingIcon } from './ProcessingIcon';
-import { PrakritiMessage } from './TextMessage';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2, Plus, Send } from 'lucide-react';
+import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
+import { Card } from '../../components/ui/Card';
+import { apiClient, extractApiErrorMessage, getWebSocketUrl, isBackendConfigured } from '../../Config';
+import { useAuth } from '../../context/AuthContext';
+import { PatientLayout } from '../../layouts/PatientLayout';
 
 interface ChatMessage {
   id: string;
   sender: 'user' | 'bot' | 'system';
   text: string;
-}
-
-interface ChatBotProps {
-  isOpen: boolean;
-  onClose: () => void;
 }
 
 interface ConversationsListResponse {
@@ -30,7 +27,7 @@ interface ConversationMessagesResponse {
 
 const STREAM_IDLE_TIMEOUT_MS = 25_000;
 
-export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
+export default function PatientAiPage() {
   const { isAuthenticated, token } = useAuth();
   const wsRef = useRef<WebSocket | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -79,10 +76,8 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
     }, STREAM_IDLE_TIMEOUT_MS);
   }, [append]);
 
-  // Load persisted conversation history from PostgreSQL when modal opens
   useEffect(() => {
-    if (!isOpen || !isAuthenticated || !isBackendConfigured) return;
-
+    if (!isAuthenticated || !isBackendConfigured) return;
     let cancelled = false;
 
     async function loadHistory() {
@@ -96,7 +91,6 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
             localStorage.setItem('prakriti_active_conversation_id', convId);
           }
         }
-
         if (!convId || cancelled) return;
 
         const msgRes = await apiClient.get<ConversationMessagesResponse>(
@@ -104,14 +98,15 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
         );
         if (cancelled) return;
 
-        const mapped: ChatMessage[] = msgRes.data.messages.map((m) => ({
-          id: m.id,
-          sender: m.role === 'USER' ? 'user' : m.role === 'ASSISTANT' ? 'bot' : 'system',
-          text: m.content,
-        }));
-        setMessages(mapped);
+        setMessages(
+          msgRes.data.messages.map((m) => ({
+            id: m.id,
+            sender: m.role === 'USER' ? 'user' : m.role === 'ASSISTANT' ? 'bot' : 'system',
+            text: m.content,
+          }))
+        );
       } catch {
-        // Non-fatal: fresh conversation will be created on first send
+        // Fresh conversation starts on first message
       }
     }
 
@@ -119,27 +114,21 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
     return () => {
       cancelled = true;
     };
-  }, [isOpen, isAuthenticated]);
+  }, [isAuthenticated]);
 
-  // Auto-scroll to bottom
   useEffect(() => {
     const el = messagesContainerRef.current;
     if (!el) return;
     requestAnimationFrame(() => {
       el.scrollTop = el.scrollHeight;
     });
-    messageRef.current?.focus();
   }, [messages, typing]);
 
-  // WebSocket connection using short-lived single-use WS ticket
   useEffect(() => {
-    if (!isOpen) return;
-
     if (!isAuthenticated || !token) {
-      setConnectionError('Please sign in to use the Prakriti chatbot.');
+      setConnectionError('Please sign in to use the AI Assistant.');
       return;
     }
-
     if (!isBackendConfigured) {
       setConnectionError('Backend API URL is not configured.');
       return;
@@ -156,8 +145,7 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
         const ticketRes = await apiClient.post<{ ticket: string }>('/api/ws-ticket');
         if (cancelled) return;
 
-        const wsUrl = getWebSocketUrl(ticketRes.data.ticket);
-        const ws = new WebSocket(wsUrl);
+        const ws = new WebSocket(getWebSocketUrl(ticketRes.data.ticket));
         activeSocket = ws;
         wsRef.current = ws;
 
@@ -227,9 +215,7 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
         if (cancelled) return;
         setConnecting(false);
         setConnected(false);
-        setConnectionError(
-          extractApiErrorMessage(err, 'Unable to initialize chatbot connection.')
-        );
+        setConnectionError(extractApiErrorMessage(err, 'Unable to initialize AI connection.'));
       }
     }
 
@@ -242,13 +228,13 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
         try {
           activeSocket.close();
         } catch {
-          // ignore close errors
+          // ignore
         }
       }
       wsRef.current = null;
       setConnected(false);
     };
-  }, [isOpen, isAuthenticated, token, reconnectTick, append, updateLastBotMessage, resetStreamTimeout]);
+  }, [isAuthenticated, token, reconnectTick, append, updateLastBotMessage, resetStreamTimeout]);
 
   const handleSendMessage = () => {
     const messageToSend = messageRef.current?.value?.trim();
@@ -262,7 +248,6 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
     append({ sender: 'user', text: messageToSend });
     setLoading(true);
     setTyping(true);
-
     append({ sender: 'bot', text: '' });
     currentBotMessageRef.current = '';
 
@@ -284,119 +269,105 @@ export default function ChatBot({ isOpen, onClose }: ChatBotProps) {
     setMessages([]);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
-
-  if (!isOpen) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Prakriti Chatbot"
-      className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 sm:p-6"
-    >
-      <div className="bg-gradient-to-br from-slate-800 to-slate-900 w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl rounded-2xl shadow-lg flex flex-col h-full sm:h-[80vh] border border-emerald-800/50">
-        <div className="p-4 border-b border-slate-950 flex items-center justify-between bg-gradient-to-r from-slate-800 to-slate-900 rounded-t-2xl">
-          <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Prakriti Chatbot logo" className="w-10 h-8 object-contain" />
-            <div>
-              <h2 className="text-lg sm:text-xl font-semibold text-gray-100">Prakriti Chatbot</h2>
-              <p className="text-xs text-emerald-300/80">
-                {connected ? 'Connected (Gemini)' : connecting ? 'Connecting...' : 'Disconnected'}
-              </p>
-            </div>
+    <PatientLayout title="Ayurvedic AI Assistant" breadcrumb="Patient Portal / AI Assistant">
+      <Card className="flex flex-col h-[calc(100vh-11rem)] min-h-[480px]">
+        <div className="px-5 py-3.5 border-b border-[#DCE5DE] flex items-center justify-between gap-3 bg-white rounded-t-xl">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-sm font-semibold text-[#20332B]">Educational Ayurveda Chat</h2>
+            <Badge variant={connected ? 'success' : connecting ? 'warning' : 'neutral'}>
+              {connected ? 'Connected' : connecting ? 'Connecting...' : 'Disconnected'}
+            </Badge>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleStartNewConversation}
-              className="text-xs px-2.5 py-1 rounded border border-emerald-600/50 text-emerald-300 hover:bg-emerald-700/30"
-            >
-              New Chat
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-gray-200 hover:text-white px-2 py-1"
-              aria-label="Close chat"
-            >
-              ✕
-            </button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleStartNewConversation}
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
+          >
+            New Chat
+          </Button>
         </div>
 
         <div
           ref={messagesContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-900"
           aria-live="polite"
+          className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F7F9F6]"
         >
-          <div className="bg-slate-100 p-2.5 rounded-lg self-start text-gray-800 max-w-[85%] sm:max-w-[75%] text-sm">
-            👋 Hello! I'm your Prakriti Bot. Ask educational questions about Ayurveda, Prakriti, and lifestyle balance.
+          <div className="rounded-xl border border-[#DCE5DE] bg-white px-4 py-3 text-sm text-[#20332B] max-w-2xl">
+            Ask educational questions about Ayurveda, Prakriti, Dosha concepts, and daily routines. This assistant provides general educational guidance only, not medical diagnosis.
           </div>
 
           {connectionError && (
-            <div className="bg-red-900/40 border border-red-500/50 text-red-200 p-3 rounded-lg text-xs flex items-center justify-between gap-2">
+            <div className="rounded-xl border border-[#F5BDBD] bg-[#FDECEC] px-4 py-3 text-xs text-[#991B1B] flex items-center justify-between gap-3">
               <span>{connectionError}</span>
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setReconnectTick((n) => n + 1)}
-                className="shrink-0 px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-semibold"
               >
                 Retry
-              </button>
+              </Button>
             </div>
           )}
 
           {messages.map((msg) =>
             msg.sender === 'user' ? (
               <div key={msg.id} className="flex justify-end">
-                <UserMessage message={msg.text} />
+                <div className="rounded-xl bg-[#28654D] text-white px-4 py-2.5 text-sm max-w-[80%] shadow-xs">
+                  {msg.text}
+                </div>
               </div>
             ) : msg.sender === 'bot' ? (
               <div key={msg.id} className="flex justify-start">
-                <PrakritiMessage message={msg.text} />
+                <div className="rounded-xl border border-[#DCE5DE] bg-white text-[#20332B] px-4 py-2.5 text-sm max-w-[85%] whitespace-pre-wrap">
+                  {msg.text || '...'}
+                </div>
               </div>
             ) : (
               <div key={msg.id} className="flex justify-center">
-                <div className="text-xs text-amber-200 bg-amber-900/30 px-3 py-1 rounded-full">
+                <span className="rounded-full bg-[#FEF5E7] border border-[#F6D7A7] px-3 py-1 text-xs text-[#9A5B13]">
                   {msg.text}
-                </div>
+                </span>
               </div>
             )
           )}
 
           {typing && (
-            <div className="flex items-center gap-2 pl-2 text-gray-200 animate-pulse text-sm">
-              <div className="h-3 w-3 rounded-full bg-emerald-300 animate-bounce mr-1" />
-              Bot is typing...
+            <div className="flex items-center gap-2 text-xs text-[#64756B]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#28654D]" />
+              <span>Generating response...</span>
             </div>
           )}
         </div>
 
-        <div className="p-4 border-t border-slate-950 bg-slate-900 rounded-b-2xl flex items-center gap-2">
+        <div className="p-4 border-t border-[#DCE5DE] bg-white rounded-b-xl flex items-center gap-2.5">
+          <label htmlFor="ai-chat-input" className="sr-only">
+            Ask Prakriti AI
+          </label>
           <input
+            id="ai-chat-input"
             ref={messageRef}
-            placeholder="Ask Prakriti AI"
-            onKeyDown={handleKeyDown}
-            className="flex-1 px-3 py-2 rounded bg-slate-800 text-white placeholder-slate-400 border border-slate-600 focus:outline-none focus:border-2 focus:border-emerald-500"
             type="text"
+            placeholder="Ask an educational question about Prakriti or Ayurveda..."
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleSendMessage();
+              }
+            }}
+            className="flex-1 rounded-[10px] border border-[#DCE5DE] bg-[#F7F9F6] px-3.5 py-2.5 text-sm text-[#20332B] placeholder-[#8A9A91] focus:outline-none focus:border-[#28654D] focus:ring-2 focus:ring-[#28654D]/20"
           />
-          <button
-            type="button"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded transition flex items-center gap-2 disabled:opacity-60"
+          <Button
             onClick={handleSendMessage}
             disabled={loading || !connected}
+            loading={loading}
+            rightIcon={!loading ? <Send className="h-4 w-4" /> : undefined}
           >
-            {loading ? <ProcessingIcon /> : null}
             Send
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      </Card>
+    </PatientLayout>
   );
 }

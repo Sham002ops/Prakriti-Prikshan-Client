@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bot } from 'lucide-react';
-import Button from '../components/Button';
-import Header from '../components/Header';
-import ChatBot from '../components/ChatBot';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Badge } from '../ui/Badge';
+import { Button } from '../ui/Button';
+import { Card, CardContent } from '../ui/Card';
 
-type Dosha = 'Vata' | 'Pitta' | 'Kapha';
+export type Dosha = 'Vata' | 'Pitta' | 'Kapha';
 
 interface Option {
   label: string;
   dosha: Dosha;
-  weight?: number; // defaults to 1
+  weight?: number;
 }
 
 interface Question {
@@ -20,8 +21,7 @@ interface Question {
   options: Option[];
 }
 
-const questions: Question[] = [
-  // --------------- Darshan (Physical Examination) ---------------
+const QUESTIONS: Question[] = [
   {
     id: 1,
     section: 'Darshan',
@@ -110,8 +110,6 @@ const questions: Question[] = [
       { label: 'Snigdha/shalishtha sandhi (Smooth/sticky joints)', dosha: 'Kapha' },
     ],
   },
-
-  // --------------- Prashna-Functional ---------------
   {
     id: 9,
     section: 'Prashna-Functional',
@@ -167,8 +165,6 @@ const questions: Question[] = [
       { label: 'Nidralu / likes sleep and drowsiness', dosha: 'Kapha' },
     ],
   },
-
-  // --------------- Prashna-Psychological ---------------
   {
     id: 14,
     section: 'Prashna-Psychological',
@@ -226,35 +222,44 @@ const questions: Question[] = [
   },
 ];
 
-const DOSHA_STYLES = {
-  Vata: 'bg-blue-600/20 border-blue-400 text-blue-200',
-  Pitta: 'bg-red-600/20 border-red-400 text-red-200',
-  Kapha: 'bg-green-600/40 border-green-600 text-green-200',
+const DOSHA_BADGE_CLASSES: Record<Dosha, string> = {
+  Vata: 'bg-[#EBF3F7] border-[#C4DCE8] text-[#2C5D78]',
+  Pitta: 'bg-[#FDF1E8] border-[#F3D1B8] text-[#9A4E22]',
+  Kapha: 'bg-[#EAF4EE] border-[#C1DFCD] text-[#28654D]',
 };
 
-export default function Home() {
+interface PrakritiPrototypeQuizProps {
+  ctaTo: string;
+  ctaLabel: string;
+  ctaIcon: React.ReactNode;
+  disclaimerNote?: string;
+}
+
+export function PrakritiPrototypeQuiz({
+  ctaTo,
+  ctaLabel,
+  ctaIcon,
+  disclaimerNote,
+}: PrakritiPrototypeQuizProps) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, Dosha>>({});
-  const [isChatOpen, setIsChatOpen] = useState(false);
   const [advancing, setAdvancing] = useState(false);
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
-      if (advanceTimerRef.current) {
-        clearTimeout(advanceTimerRef.current);
-      }
+      if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     };
   }, []);
 
-  const totalQuestions = questions.length;
+  const totalQuestions = QUESTIONS.length;
   const finished = index >= totalQuestions;
   const answeredCount = Object.keys(answers).length;
   const progress = Math.round((index / totalQuestions) * 100);
 
   const selectAnswer = (dosha: Dosha) => {
     if (advancing || finished) return;
-    const q = questions[index];
+    const q = QUESTIONS[index];
     setAnswers((prev) => ({ ...prev, [q.id]: dosha }));
     setAdvancing(true);
     advanceTimerRef.current = setTimeout(() => {
@@ -272,7 +277,7 @@ export default function Home() {
     const tally = { Vata: 0, Pitta: 0, Kapha: 0 };
     Object.entries(answers).forEach(([qid, d]) => {
       const weight =
-        questions.find((q) => q.id === Number(qid))?.options.find((o) => o.dosha === d)?.weight ?? 1;
+        QUESTIONS.find((q) => q.id === Number(qid))?.options.find((o) => o.dosha === d)?.weight ?? 1;
       tally[d] += weight;
     });
     return tally;
@@ -285,139 +290,130 @@ export default function Home() {
   }, [tallies]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-700 via-emerald-900 to-black text-white pb-24">
-      <Header />
+    <div className="max-w-2xl mx-auto space-y-5">
+      <div className="rounded-xl border border-[#F6D7A7] bg-[#FEF5E7] px-4 py-3 text-xs text-[#9A5B13]">
+        <strong>Unvalidated Prototype:</strong>{' '}
+        {disclaimerNote ||
+          'Educational assessment demo only (single dominant-score tally; results are not yet persisted). Not clinically validated and not medical advice.'}
+      </div>
 
-      <div className="max-w-full sm:max-w-md md:max-w-2xl lg:max-w-3xl mx-auto pt-10 px-4 sm:px-6">
-        <div className="mb-4 rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
-          <strong>Unvalidated Prototype:</strong> Educational assessment demo only (single dominant-score tally). Not clinically validated and not medical advice.
-        </div>
-
-        <div className="bg-gradient-to-r from-slate-900 to-slate-800 backdrop-blur-md rounded-2xl shadow-lg p-6 sm:p-8 border border-emerald-800">
-          <div className="mb-6 sm:mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Bot className="text-emerald-400 h-6 w-6" />
-              <h2 className="text-2xl sm:text-3xl font-bold text-white">
-                Prakriti Assessment
-              </h2>
+      <Card>
+        <CardContent className="p-6 sm:p-8 space-y-6">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <Badge variant="sage">
+                {QUESTIONS[Math.min(index, totalQuestions - 1)].section}
+              </Badge>
+              <span className="text-xs font-medium text-[#64756B]">
+                {finished
+                  ? `${answeredCount} of ${totalQuestions} answered`
+                  : `${index} of ${totalQuestions} answered`}
+              </span>
             </div>
 
-            <div className="w-full bg-black/40 rounded-full h-2 sm:h-3 overflow-hidden">
+            <div className="w-full bg-[#E6EFE8] rounded-full h-2 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-emerald-400 to-emerald-600 h-2 sm:h-3 transition-all"
+                className="bg-[#28654D] h-2 transition-all duration-200"
                 style={{ width: `${finished ? 100 : progress}%` }}
               />
             </div>
-            <div className="text-right text-xs mt-1 text-emerald-300">
-              {finished
-                ? `${answeredCount} of ${totalQuestions} answered`
-                : `${index} of ${totalQuestions} answered`}
-            </div>
 
-            <div className="mt-2 text-emerald-300 text-xs">
-              Section: {questions[Math.min(index, totalQuestions - 1)].section} • Parameter:{' '}
-              {questions[Math.min(index, totalQuestions - 1)].parameter}
-            </div>
+            <p className="text-xs text-[#64756B]">
+              Parameter: {QUESTIONS[Math.min(index, totalQuestions - 1)].parameter}
+            </p>
           </div>
 
           {!finished ? (
-            <>
-              <p className="text-base sm:text-lg font-medium mb-6">
-                {questions[index].question}
-              </p>
+            <div className="space-y-5">
+              <h2 className="text-lg font-semibold text-[#20332B]">
+                {QUESTIONS[index].question}
+              </h2>
 
-              <div className="space-y-3 sm:space-y-4">
-                {questions[index].options.map((opt, i) => {
-                  const active = answers[questions[index].id] === opt.dosha;
+              <div className="space-y-3">
+                {QUESTIONS[index].options.map((opt, i) => {
+                  const active = answers[QUESTIONS[index].id] === opt.dosha;
                   return (
                     <button
                       key={i}
                       type="button"
                       disabled={advancing}
-                      className={`w-full rounded-lg border px-4 py-3 text-left transition-all duration-200 text-sm sm:text-base ${
-                        active
-                          ? DOSHA_STYLES[opt.dosha]
-                          : 'border-emerald-700 bg-emerald-900/40 hover:bg-emerald-800/40'
-                      }`}
                       onClick={() => selectAnswer(opt.dosha)}
+                      className={`w-full rounded-[10px] border px-4 py-3.5 text-left transition-colors text-sm ${
+                        active
+                          ? 'border-[#28654D] bg-[#E6EFE8] text-[#20332B] font-medium'
+                          : 'border-[#DCE5DE] bg-white text-[#20332B] hover:bg-[#F7F9F6]'
+                      }`}
                     >
-                      <span className="font-semibold">{opt.label}</span>
-                      <span className="ml-2 text-xs opacity-70">{opt.dosha}</span>
+                      <span>{opt.label}</span>
+                      <span className="ml-2 text-xs text-[#64756B]">({opt.dosha})</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-6 flex justify-between">
-                <button
-                  type="button"
-                  className="rounded-md border border-emerald-600 bg-emerald-900/40 px-4 py-2 text-emerald-300 hover:bg-emerald-800/60 transition text-sm sm:text-base disabled:opacity-50"
+              <div className="pt-2 flex justify-between items-center">
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={prev}
                   disabled={index === 0 || advancing}
+                  leftIcon={<ArrowLeft className="h-4 w-4" />}
                 >
                   Previous
-                </button>
+                </Button>
               </div>
-            </>
+            </div>
           ) : (
-            <div className="text-center">
-              <div
-                className={`inline-block px-4 py-2 mb-4 border rounded-full text-base sm:text-lg font-bold ${
-                  result === 'Vata'
-                    ? DOSHA_STYLES.Vata
-                    : result === 'Pitta'
-                    ? DOSHA_STYLES.Pitta
-                    : DOSHA_STYLES.Kapha
-                }`}
-              >
-                🎉 Your Prakriti is: {result}
-              </div>
-
-              <div className="mb-3 text-sm text-emerald-300">
-                Scores — Vata: {tallies.Vata} • Pitta: {tallies.Pitta} • Kapha: {tallies.Kapha}
-              </div>
-
-              <div className="mb-4 sm:mb-6 px-2 sm:px-6">
-                <h3 className="text-lg sm:text-2xl font-bold">Personalized Guidance</h3>
-                <p className="text-emerald-300 mt-2 text-sm sm:text-base">
-                  Explore lifestyle, diet, and routines that support balance. This is an educational prototype — for medical concerns, consult a qualified clinician.
+            <div className="space-y-6 text-center py-2">
+              <div className="space-y-2">
+                <p className="text-xs uppercase tracking-wider text-[#64756B] font-medium">
+                  Prototype Assessment Result
                 </p>
+                <div
+                  className={`inline-flex items-center px-4 py-1.5 rounded-full border text-base font-semibold ${DOSHA_BADGE_CLASSES[result]}`}
+                >
+                  Dominant Prakriti: {result}
+                </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6">
-                <button
-                  type="button"
-                  className="text-sm sm:text-base border border-emerald-600 bg-emerald-900/40 px-4 py-2 rounded-md text-emerald-300 hover:bg-emerald-800/60 transition"
+              <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                <div className="rounded-lg border border-[#C4DCE8] bg-[#EBF3F7] p-3">
+                  <p className="text-xs text-[#2C5D78]">Vata</p>
+                  <p className="text-lg font-semibold text-[#20332B]">{tallies.Vata}</p>
+                </div>
+                <div className="rounded-lg border border-[#F3D1B8] bg-[#FDF1E8] p-3">
+                  <p className="text-xs text-[#9A4E22]">Pitta</p>
+                  <p className="text-lg font-semibold text-[#20332B]">{tallies.Pitta}</p>
+                </div>
+                <div className="rounded-lg border border-[#C1DFCD] bg-[#EAF4EE] p-3">
+                  <p className="text-xs text-[#28654D]">Kapha</p>
+                  <p className="text-lg font-semibold text-[#20332B]">{tallies.Kapha}</p>
+                </div>
+              </div>
+
+              <p className="text-sm text-[#64756B] max-w-lg mx-auto">
+                This prototype tally indicates the highest raw option count across the 18 legacy prompts. Not persisted as a clinical record.
+              </p>
+
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setAnswers({});
                     setIndex(0);
                   }}
+                  leftIcon={<RotateCcw className="h-4 w-4" />}
                 >
                   Retake
-                </button>
-                <button
-                  type="button"
-                  className="px-4 py-2 sm:px-6 sm:py-3 rounded-md bg-gradient-to-tr from-emerald-500 to-emerald-700 text-white flex items-center justify-center gap-2 hover:scale-105 transition-transform text-sm sm:text-base"
-                  onClick={() => setIsChatOpen(true)}
-                >
-                  <Bot /> Ask Prakriti Bot
-                </button>
+                </Button>
+                <Link to={ctaTo}>
+                  <Button leftIcon={ctaIcon}>{ctaLabel}</Button>
+                </Link>
               </div>
             </div>
           )}
-        </div>
-      </div>
-
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6">
-        <Button
-          variant="primary"
-          size="md"
-          text="💬 Chat with Prakriti Bot"
-          onClick={() => setIsChatOpen(true)}
-        />
-      </div>
-
-      <ChatBot isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

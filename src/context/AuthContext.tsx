@@ -2,11 +2,17 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import axios from 'axios';
 import { apiClient, isBackendConfigured } from '../Config';
 
+export type UserRole = 'USER' | 'DOCTOR' | 'ADMIN';
+export type DoctorVerificationStatus = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'SUSPENDED';
+
 export interface AuthUser {
   id: string;
   username: string;
   email?: string;
-  role: 'USER' | 'ADMIN';
+  role: UserRole;
+  doctorVerificationStatus?: DoctorVerificationStatus;
+  doctorProfileId?: string;
+  fullName?: string;
 }
 
 interface AuthContextValue {
@@ -15,10 +21,24 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isCheckingSession: boolean;
   login: (token: string, user?: AuthUser | null) => void;
+  refreshUser: () => Promise<AuthUser | null>;
   logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function getDefaultDashboardPath(user: AuthUser | null): string {
+  if (!user) return '/login';
+  if (user.role === 'ADMIN') return '/admin/dashboard';
+  if (user.role === 'DOCTOR') return '/doctor/dashboard';
+  return '/app/dashboard';
+}
+
+export function getRoleDisplayLabel(role: UserRole): string {
+  if (role === 'USER') return 'Patient';
+  if (role === 'DOCTOR') return 'Doctor';
+  return 'Administrator';
+}
 
 function readStoredUser(): AuthUser | null {
   try {
@@ -54,6 +74,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setToken(nextToken);
   }, []);
+
+  const refreshUser = useCallback(async (): Promise<AuthUser | null> => {
+    if (!token || !isBackendConfigured) return null;
+    try {
+      const res = await apiClient.get<{ user: AuthUser }>('/api/me');
+      if (res.data?.user) {
+        setUser(res.data.user);
+        localStorage.setItem('user', JSON.stringify(res.data.user));
+        return res.data.user;
+      }
+      return null;
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) {
+        logout();
+      }
+      return null;
+    }
+  }, [token, logout]);
 
   useEffect(() => {
     if (!token || !isBackendConfigured) {
@@ -97,9 +135,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isAuthenticated: Boolean(token),
       isCheckingSession,
       login,
+      refreshUser,
       logout,
     }),
-    [token, user, isCheckingSession, login, logout]
+    [token, user, isCheckingSession, login, refreshUser, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
